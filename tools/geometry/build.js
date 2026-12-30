@@ -27,7 +27,7 @@ export function buildApartment(A, mats) {
       const mid = (c0 + c1) / 2, y = o.sill, hh = Math.min(o.head, cut);
       if (o.k === 'door') {
         for (const [a, b] of [[a0, a0 + 3], [a1 - 3, a1]]) seg(R(a, b, c0 - 1, c1 + 1), 0, o.head, o.glass ? 'frame' : o.mat || 'door');
-        if (o.head < cut) seg(R(a0, a1, c0 - 1, c1 + 1), o.head - .04, o.head, o.glass ? 'frame' : o.mat || 'door');
+        if (o.head < cut) seg(R(a0 + 3, a1 - 3, c0 - 1, c1 + 1), o.head - .04, o.head, o.glass ? 'frame' : o.mat || 'door');
         const [hx, hy] = o.hinge, [ex, ey] = o.end, t = .022 * U, m = o.mat || 'door', along = Math.abs(ex - hx) > Math.abs(ey - hy);
         const leaf = (p, q, lo, hi, mat, tt = t) => { const n = v => [hx + (ex - hx) * v, hy + (ey - hy) * v]; const [ax, ay] = n(p), [bx, by] = n(q);
           seg(along ? [Math.min(ax, bx), ay - tt, Math.max(ax, bx), ay + tt] : [ax - tt, Math.min(ay, by), ax + tt, Math.max(ay, by)], lo, hi, mat); };
@@ -86,9 +86,8 @@ export function buildApartment(A, mats) {
     const [x0, y0, x1, y1] = o.r; const f = polyMesh([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], .001, 'floor'); f.userData.walk = true; floors.add(f);
     ceiling.add(polyMesh([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], H, 'ceil', true));
   }
-  // מעבר פתוח מהמסדרון למטבח
-  floors.add(Object.assign(polyMesh([[936, 805], [1022, 805], [1022, 813], [936, 813]], 0, 'floor'), { userData: { walk: true } }));
-  ceiling.add(polyMesh([[936, 805], [1022, 805], [1022, 813], [936, 813]], H, 'ceil', true));
+  // מעברים פתוחים בין חדרים
+  for (const [a, b, c, d] of A.passages || []) { const q = [[a, b], [c, b], [c, d], [a, d]]; floors.add(polyMesh(q, 0, 'floor')); ceiling.add(polyMesh(q, H, 'ceil', true)); }
   for (const r of [...A.walls, ...A.parapets, ...A.openings.map(o => o.r)]) rectBox(slab, r, -.25, -.002, 'cap');
   for (const r of A.rooms) for (const [a, b, c, d] of rectsOf(r.poly)) rectBox(slab, [a, b, c, d], -.25, -.004, 'cap');
   floors.add(slab.build(mats));

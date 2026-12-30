@@ -36,11 +36,6 @@ h2 small{font-size:14px;font-weight:400;color:var(--soft)}
 #rooms button:hover{background:#efe7d6}
 #rooms button[aria-pressed=true]{background:var(--acc);color:#fff;border-radius:8px}
 #rooms button[aria-pressed=true] span{color:#fff}
-#styles{display:grid;gap:6px}
-#styles button{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 10px;border:2px solid var(--line);border-radius:10px;background:none;font-weight:600}
-#styles button[aria-pressed=true]{border-color:var(--acc)}
-#styles i{display:flex}
-#styles u{width:22px;height:22px;border-radius:50%;border:2px solid var(--panel);margin-inline-start:-6px}
 #toggles label{display:flex;align-items:center;gap:10px;min-height:40px}
 #toggles input{width:20px;height:20px;accent-color:var(--acc);margin:0}
 #note{margin:0;font-size:14px;color:var(--soft)}
@@ -50,11 +45,10 @@ h2 small{font-size:14px;font-weight:400;color:var(--soft)}
   #modes{margin:0;width:100%}#modes button{flex:1;padding:0 6px;background:#ffffff1a}
   aside{padding:8px 0 10px;gap:8px;overflow:visible}
   h2{display:none}
-  #rooms,#styles,#toggles{display:flex;gap:8px;overflow-x:auto;padding:2px 16px;scrollbar-width:none}
+  #rooms,#toggles{display:flex;gap:8px;overflow-x:auto;padding:2px 16px;scrollbar-width:none}
   #rooms button{flex:none;width:auto;flex-direction:column;justify-content:center;gap:0;align-items:center;border:1px solid var(--line);border-radius:10px;padding:3px 12px;line-height:1.2}
   #rooms span{font-size:13px}
-  #styles button{flex:none;min-height:44px}
-  #toggles{gap:18px}#toggles label{flex:none}
+    #toggles{gap:18px}#toggles label{flex:none}
   #note{padding:0 16px;font-size:13px;line-height:1.25}
   .label{font-size:13px;padding:2px 6px}.label span{display:none}#hint{font-size:14px}
 }

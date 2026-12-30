@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>דירה 6 בתלת מימד</title>
-<meta name="claude:search" content="Interactive 3D viewer of a furnished four-room apartment, built from its floor plan. Rotate the model, view it from above, or walk through the rooms, and switch between three colour and furniture styles. Hebrew, beige and blue. Also: floor plan viewer, virtual tour, dollhouse view.">
+<meta name="claude:search" content="Interactive 3D viewer of a furnished four-room apartment, built from its floor plan. Rotate the model, view it from above, or walk through sunlit rooms with realistic light and materials. Hebrew, light oak interior. Also: floor plan viewer, virtual tour, dollhouse view.">
 <meta name="description" content="צפייה בתוכנית דירה בתלת מימד">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
@@ -32,7 +32,6 @@
 </main>
 <aside>
   <section><h2>חדרים <small>מידות מהתוכנית, בס"מ</small></h2><div id="rooms"></div></section>
-  <section><h2>עיצוב</h2><div id="styles"></div></section>
   <section id="toggles">
     <label><input type="checkbox" id="t-furniture">ריהוט</label>
     <label><input type="checkbox" id="t-labels">שמות ומידות</label>
@@ -41,6 +40,6 @@
   <p id="note">הדמיה להמחשה בלבד. התוכנית אינה סופית וייתכנו בה שינויים. הריהוט, הצבעים והגבהים אינם חלק מהמפרט.</p>
 </aside>
 <script type="module" src="js/main.js"></script>
-<script>addEventListener('error', () => { const l = document.getElementById('load'); if (l) l.textContent = 'לא הצלחנו לטעון את המודל. כדאי לרענן את הדף או לנסות דפדפן אחר.'; });</script>
+<script>for (const ev of ['error', 'unhandledrejection']) addEventListener(ev, () => { const l = document.getElementById('load'); if (l) l.textContent = 'לא הצלחנו לטעון את המודל. כדאי לרענן את הדף או לנסות דפדפן אחר.'; });</script>
 </body>
 </html>
