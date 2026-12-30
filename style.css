@@ -16,6 +16,7 @@ header p{margin:0;color:#c9d6e4}
 header :focus-visible{outline-color:#fff}
 #stage{grid-area:stage;position:relative;overflow:hidden}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#load[hidden]{display:none}
 #load{position:absolute;inset:0;margin:0;display:grid;place-items:center;font-size:20px}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #labels[hidden]{display:none}
@@ -39,10 +40,49 @@ h2 small{font-size:14px;font-weight:400;color:var(--soft)}
 #toggles label{display:flex;align-items:center;gap:10px;min-height:40px}
 #toggles input{width:20px;height:20px;accent-color:var(--acc);margin:0}
 #note{margin:0;font-size:14px;color:var(--soft)}
+#back{color:#fff;text-decoration:none;font-weight:600;border:1px solid #ffffff59;border-radius:10px;min-height:44px;padding:0 14px;display:flex;align-items:center;align-self:center}
+#back:hover{background:#ffffff1f}
+#apts{display:flex;gap:4px;align-self:center}
+#apts a{color:#fff;text-decoration:none;font-weight:700;min-width:44px;min-height:44px;border-radius:10px;display:grid;place-items:center;background:#ffffff1a}
+#apts a:hover{background:#ffffff33}
+#apts a[aria-current]{background:#fff;color:var(--ink)}
+#home{display:none}
+.home>header,.home>main,.home>aside{display:none}
+body.home{display:block;overflow-y:auto}
+.home #home{display:block;max-width:1080px;margin:0 auto;padding:0 20px 32px}
+.top{background:var(--ink);color:#fff;margin-inline:calc(50% - 50vw);padding:36px max(20px,50vw - 520px) 30px}
+.top h1{font-size:clamp(28px,5vw,42px)}
+.top>p{margin:6px 0 24px;color:#c9d6e4;font-size:18px}
+#find label{display:block;font-weight:600;margin-bottom:6px;cursor:default}
+#find div{display:flex;gap:8px;max-width:560px}
+#q{flex:1;font:inherit;font-size:19px;min-height:54px;padding:0 16px;border:0;border-radius:12px;background:#fff;color:var(--ink)}
+#q::placeholder{color:#68778a}
+#find button{border:0;border-radius:12px;background:#e2a24a;color:var(--ink);font-weight:700;font-size:18px;padding:0 24px}
+#find button:hover{background:#eeb260}
+.top :focus-visible{outline-color:#fff}
+#msg{min-height:24px;margin:8px 0 0;color:#ffd9a0}
+#home h2{font-size:24px;margin:28px 0 4px}
+#p-sub{margin:0 0 14px;color:var(--soft)}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)}
+.pic{height:210px;padding:14px;background:#fff}
+.pic svg{width:100%;height:100%;display:block}
+.card>div:last-child{padding:12px 16px 14px}
+.card b{display:block;font-size:20px}
+.card span{display:block}
+.dims{color:var(--soft);font-size:15px;min-height:21px}
+svg .in,svg .wet,svg .out{stroke:var(--ink);stroke-width:.13}
+svg .in{fill:#ecd9b8}svg .wet{fill:#cfdde8}svg .out{fill:#e4e8dc}
+#buildings{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:10px}
+#buildings button{border:1px solid var(--line);background:var(--panel);border-radius:10px;min-height:52px;font-size:19px;font-weight:700}
+#buildings button:hover{border-color:var(--acc)}
+#buildings button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.foot{margin:28px 0 0;font-size:14px;color:var(--soft)}
 @media(max-width:820px){
   body{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"head" "stage" "side"}
-  header{padding:10px 16px}h1{font-size:21px}header p{font-size:14px}
-  #modes{margin:0;width:100%}#modes button{flex:1;padding:0 6px;background:#ffffff1a}
+  header{padding:8px 16px;gap:4px 10px}h1{font-size:19px}header p{font-size:14px;width:100%;order:5}#back{font-size:14px;padding:0 10px;min-height:40px}#apts{margin-inline-start:auto;gap:3px}#apts a{min-width:32px;min-height:40px}
+  #modes{margin:0;width:100%;order:6}#modes button{flex:1;padding:0 6px;background:#ffffff1a}
   aside{padding:8px 0 10px;gap:8px;overflow:visible}
   h2{display:none}
   #rooms,#toggles{display:flex;gap:8px;overflow-x:auto;padding:2px 16px;scrollbar-width:none}
@@ -53,3 +93,4 @@ h2 small{font-size:14px;font-weight:400;color:var(--soft)}
   .label{font-size:13px;padding:2px 6px}.label span{display:none}#hint{font-size:14px}
 }
 @media(max-width:820px) and (max-height:620px){#note{display:none}}
+@media(max-width:820px){#home h2{display:block}#cards{grid-template-columns:1fr;gap:10px}.card{display:flex;align-items:center}.pic{width:132px;height:118px;padding:8px;flex:none}.card>div:last-child{padding:8px 14px}#find button{padding:0 16px}.top{padding-top:24px;padding-bottom:18px}}

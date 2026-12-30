@@ -19,7 +19,7 @@ export const F = {
     k.box(w, .78, d - .03, 0, .1, (d - .03) / 2, 'front');
     fronts(k, -w / 2, w / 2, Math.round(w / .55), .1, .77, d - .03, 'front');
     k.box(w, .04, d + .01, 0, .88, (d + .01) / 2, 'counter');
-    k.box(w, .55, .012, 0, .92, .006, 'wettile');
+    if (o.splash !== false) k.box(w, .55, .012, 0, .92, .006, 'wettile');
     if (o.sink !== undefined) {
       k.box(.6, .012, .42, o.sink, .917, d / 2 + .02, 'metal', .005);
       k.box(.52, .008, .34, o.sink, .926, d / 2 + .02, 'frame', .003);

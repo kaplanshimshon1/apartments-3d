@@ -238,7 +238,7 @@ class Apt:
             if r['out'] or not r['label']: continue
             P = np.array(r['poly']); x0, z0 = P.min(0); x1, z1 = P.max(0); A = .5*abs(sum(P[i][0]*P[(i+1) % len(P)][1]-P[(i+1) % len(P)][0]*P[i][1] for i in range(len(P)))); x, z = r['label']
             area(x, -z, d['height']-.03, min(1.3, (x1-x0)*.5), min(1.3, (z1-z0)*.5), (0, 0, -1), 2.5*A+5, (1, .87, .71))
-        area(1.0, 1.0*-1.8, d['height']-.03, 1.6, .5, (0, 0, -1), 10, (1, .87, .71))   # מסדרון
+        for x, z in d['halls']: area(x, -z, d['height']-.03, 1.6, .5, (0, 0, -1), 10, (1, .87, .71))   # מסדרון
 def setup(sc, spp, x, y):
     sc.render.engine = 'CYCLES'; sc.cycles.samples = spp; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 7; sc.cycles.diffuse_bounces = 5; sc.cycles.sample_clamp_indirect = 6; sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = False
     sc.render.resolution_x = x; sc.render.resolution_y = y; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = .45

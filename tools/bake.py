@@ -14,11 +14,18 @@ def join(objs, name):
     sel(objs); bpy.ops.object.join(); o = bpy.context.view_layer.objects.active; o.name = o.data.name = name; return o
 J = {g: join(a.groups[g], g) for g in ('A', 'B', 'C', 'glass')}
 J['glass'].visible_shadow = J['glass'].visible_diffuse = False
+def shrink(o):                    # מרפסת ענקית: פחות פיקסלים למטר, כדי שיישארו מספיק לחדרים
+    if not a.d.get('big') or o.name != 'A': return
+    bpy.ops.object.mode_set(mode='OBJECT'); me = o.data; k = [i for i, m in enumerate(me.materials) if m.name == 'outfloor'][0]; u = me.uv_layers['LM'].data
+    for f in me.polygons:
+        if f.material_index == k:
+            for i in f.loop_indices: u[i].uv = u[i].uv*.4
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
 def unwrap(o, size):
     if 'LM' not in o.data.uv_layers: o.data.uv_layers.new(name='LM')
     o.data.uv_layers.active = o.data.uv_layers['LM']; sel([o]); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0, area_weight=0, scale_to_bounds=False)
-    bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(rotate=True, margin_method='ADD', margin=1.1/size, shape_method='AABB'); bpy.ops.object.mode_set(mode='OBJECT')
+    bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); shrink(o); bpy.ops.uv.pack_islands(rotate=True, margin_method='ADD', margin=1.1/size, shape_method='AABB'); bpy.ops.object.mode_set(mode='OBJECT')
     log('unwrap', o.name, len(o.data.polygons), 'area', round(sum(p.area for p in o.data.polygons)))
 metal = {}
 for m in bpy.data.materials:      # מתכות: נאפות כאילו הן מט, כדי לדעת כמה אור מגיע אליהן
@@ -53,7 +60,7 @@ def bake(o, name, sz, spp):
     global size; size = sz; img = raw(o, name, sz, spp); log('baked', name); p = denoise(img, name)
     np.save(f'{out}/{name}.npy', p.astype(np.float16)); log('denoised', name, 'pct', np.percentile(p.max(-1), [5, 50, 90, 99, 99.9]).round(2)); bpy.data.images.remove(img)
 S0 = size; bake(J['A'], 'A', S0, spp); bake(J['B'], 'B', S0, spp)
-J['B'].hide_render = True; bake(J['A'], 'A0', max(1024, S0//2), spp); J['B'].hide_render = False
+J['B'].hide_render = True; bake(J['A'], 'A0', min(2048, max(1024, S0*2//3)), spp); J['B'].hide_render = False
 for m in bpy.data.materials:
     if m.name in metal:
         i = m.node_tree.nodes['Principled BSDF'].inputs['Metallic']; i.default_value = metal[m.name][0]

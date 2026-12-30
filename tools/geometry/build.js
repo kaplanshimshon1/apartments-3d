@@ -18,6 +18,10 @@ export function buildApartment(A, mats) {
     const cap = r => rectBox(k, r, top, top + .004, 'cap');
     for (const r of A.walls) { seg(r, 0, H); cap(r); }
     for (const [x0, y0, x1, y1, h] of A.parapets) { const r = [x0, y0, x1, y1]; seg(r, 0, h, 'parapet'); if (h < cut) seg([x0 - 1, y0 - 1, x1 + 1, y1 + 1], h, h + .04, 'white'); }
+    for (const w of A.rails || []) for (let i = 1; i < w.pts.length; i++) { // מעקה מעוגל
+      const [[a, b], [c, d]] = [w.pts[i - 1], w.pts[i]], n = Math.hypot(c - a, d - b), ox2 = (d - b) / n * w.t * U / 2, oy2 = -(c - a) / n * w.t * U / 2, l = n / U + .06;
+      k.place(X((a + c) / 2 + ox2), Z((b + d) / 2 + oy2), -Math.atan2(d - b, c - a)); k.box(l, w.h, w.t, 0, 0, 0, 'parapet'); k.box(l, .04, w.t + .03, 0, w.h, 0, 'white'); k.box(l, .24, w.t, 0, -.25, 0, 'cap'); k.place(0, 0);
+    }
     for (const o of A.openings) {
       const [x0, y0, x1, y1] = o.r, hz = x1 - x0 > y1 - y0;
       const a0 = hz ? x0 : y0, a1 = hz ? x1 : y1, c0 = hz ? y0 : x0, c1 = hz ? y1 : x1, f = .05 * U;
@@ -123,6 +127,7 @@ export function buildApartment(A, mats) {
 
   for (const r of A.walls) colliders.push(r);
   for (const r of A.parapets) colliders.push(r.slice(0, 4));
+  for (const w of A.rails || []) for (const [x, y] of w.pts) colliders.push([x - 12, y - 12, x + 12, y + 12]);
   return { full: structure(99), low: structure(1.25), floors, ceiling, furniture, fixtures, colliders, X, Z, U, H };
 }
 
@@ -140,9 +145,9 @@ function splitSolid(p, q, solid) { // מחלק קטע לחלקים שיש מאח
   for (let v = p; v < q; v += 1) { const e = Math.min(v + 1, q); if (solid(v, e)) { if (s === null) s = v; } else if (s !== null) { out.push([s, v]); s = null; } }
   if (s !== null) out.push([s, q]); return out;
 }
-function rectsOf(poly) { // פירוק מצולע ישר-זווית למלבנים
+function rectsOf(poly) { // פירוק מצולע למלבנים. ליד קשת נשארים רק מלבנים שכולם בפנים
   const xs = [...new Set(poly.map(p => p[0]))].sort((a, b) => a - b), ys = [...new Set(poly.map(p => p[1]))].sort((a, b) => a - b), out = [];
-  for (let i = 0; i < xs.length - 1; i++) for (let j = 0; j < ys.length - 1; j++) if (inside(poly, (xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2)) out.push([xs[i], ys[j], xs[i + 1], ys[j + 1]]);
+  for (let i = 0; i < xs.length - 1; i++) for (let j = 0; j < ys.length - 1; j++) if ([[xs[i] + .1, ys[j] + .1], [xs[i + 1] - .1, ys[j] + .1], [xs[i] + .1, ys[j + 1] - .1], [xs[i + 1] - .1, ys[j + 1] - .1]].every(p => inside(poly, ...p))) out.push([xs[i], ys[j], xs[i + 1], ys[j + 1]]);
   return out;
 }
 function cornerShade(A, X, Z, U, y, mat, up) {
