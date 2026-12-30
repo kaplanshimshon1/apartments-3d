@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>דירה 6 בתלת מימד</title>
+<meta name="claude:search" content="Interactive 3D viewer of a furnished four-room apartment, built from its floor plan. Rotate the model, view it from above, or walk through the rooms, and switch between three colour and furniture styles. Hebrew, beige and blue. Also: floor plan viewer, virtual tour, dollhouse view.">
+<meta name="description" content="צפייה בתוכנית דירה בתלת מימד">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+<header>
+  <h1 id="title">דירה 6, קומה 1</h1>
+  <p id="sub"></p>
+  <nav id="modes" aria-label="סוג תצוגה">
+    <button data-mode="over" aria-pressed="true">מבט כללי</button>
+    <button data-mode="top" aria-pressed="false">מלמעלה</button>
+    <button data-mode="walk" aria-pressed="false">סיור בדירה</button>
+  </nav>
+</header>
+<main id="stage">
+  <p id="load">טוען את הדירה…</p>
+  <div id="labels"></div>
+  <p id="hint"></p>
+  <div id="pad" dir="ltr">
+    <button data-k="l" aria-label="פנייה שמאלה"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button data-k="f" aria-label="קדימה"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
+    <button data-k="b" aria-label="אחורה"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+    <button data-k="r" aria-label="פנייה ימינה"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</main>
+<aside>
+  <section><h2>חדרים <small>מידות מהתוכנית, בס"מ</small></h2><div id="rooms"></div></section>
+  <section><h2>עיצוב</h2><div id="styles"></div></section>
+  <section id="toggles">
+    <label><input type="checkbox" id="t-furniture">ריהוט</label>
+    <label><input type="checkbox" id="t-labels">שמות ומידות</label>
+    <label><input type="checkbox" id="t-low">קירות נמוכים</label>
+  </section>
+  <p id="note">הדמיה להמחשה בלבד. התוכנית אינה סופית וייתכנו בה שינויים. הריהוט, הצבעים והגבהים אינם חלק מהמפרט.</p>
+</aside>
+<script type="module" src="js/main.js"></script>
+<script>addEventListener('error', () => { const l = document.getElementById('load'); if (l) l.textContent = 'לא הצלחנו לטעון את המודל. כדאי לרענן את הדף או לנסות דפדפן אחר.'; });</script>
+</body>
+</html>
