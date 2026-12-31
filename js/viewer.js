@@ -115,7 +115,7 @@ function overview(top) {
   let [x0, z0, x1, z1] = A.core; if (top && A.big) for (const r of A.rooms) for (const [x, z] of r.poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
   camera.fov = 38; const a = camera.aspect, t = new THREE.Vector3((x0 + x1) / 2, 0, (z0 + z1) / 2 - (top ? .3 : .55));
   const half = Math.tan(camera.fov * Math.PI / 360), d = Math.max(((z1 - z0) / 2 + (top ? 1 : .2)) / half, ((x1 - x0) / 2 + 1) / (half * a)) * 1.04 + 1.5;
-  camera.position.copy(t).add(top ? new THREE.Vector3(0, d, .01) : new THREE.Vector3(.07, .84, .54).normalize().multiplyScalar(d));
+  camera.position.copy(t).add(top ? new THREE.Vector3(0, d, .01) : new THREE.Vector3(mirror ? -.07 : .07, .84, .54).normalize().multiplyScalar(d));
   orbit.target.copy(t); camera.updateProjectionMatrix(); orbit.update(); fly = null;
 }
 function enter(i) {
