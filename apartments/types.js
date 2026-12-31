@@ -58,6 +58,10 @@ const C62 = () => { const A = B();
 const S = C62(); S.parapets = [[569, 182, 1404, 203, 1.05], [1404, 182, 1424, 364, 1.05], ...S.parapets.slice(3)];
 Object.assign(room(S, 'מרפסת'), { dims: '1054×195', poly: [[569, 203], [1404, 203], [1404, 364], [853, 364], [853, 388], [569, 388]] });
 S.items = S.items.filter(i => !(i.t === 'plant' && i.at[0] === 1500)); S.items.push({ t: 'plant', at: [1380, 216], face: 'S' });
+const U = C62(); // דירות 8 עד 11, קומה 3
+U.walls.push([876, 181, 928, 213]); U.parapets = [[569, 182, 876, 203, 1.05], [928, 182, 1211, 203, 1.05], [1211, 182, 1231.5, 364, 1.05], ...U.parapets.slice(3)];
+Object.assign(room(U, 'מרפסת'), { dims: '815×195', label: [890, 285], poly: [[569, 203], [1211, 203], [1211, 364], [853, 364], [853, 388], [569, 388]] });
+U.items = U.items.filter(i => !(i.t === 'plant' && i.at[1] === 216 && i.at[0] > 600)); U.items.push({ t: 'plant', at: [1187, 226], face: 'S' });
 const yard = A => { // המרפסות הגדולות של דירות 6 ו-7
   A.parapets = [[1234.5, 1116, 1412, 1132, 1.05], [1412, 997.5, 1431.5, 1112, 1.8], [1412, 1112, 3369, 1135.5, 1.8]]; A.big = true;
   A.items = A.items.filter(i => !(i.t === 'plant' && i.at[1] === 216 && i.at[0] > 600)); A.items.push({ t: 'plant', at: [1236, 216], face: 'S' });
@@ -162,6 +166,6 @@ const three = () => { const c = core();
   return join(c, x, { origin: [1150, 650] }); };
 const D25 = three(), D3 = bathDoor(three()); room(D3, 'חדר שינה').dims = '330×380';
 
-const T = { b25: B(), b21: B21, b3: B3, c25: C25, c21: C21, c3: C3, d25: D25, d3: D3, j: J, k: K, f: F, s: S, t6: T6, t7: T7 };
+const T = { b25: B(), b21: B21, b3: B3, c25: C25, c21: C21, c3: C3, d25: D25, d3: D3, j: J, k: K, f: F, s: S, u: U, t6: T6, t7: T7 };
 for (const [id, A] of Object.entries(T)) Object.assign(A, { id, title: '', sub: '' });
 export default T;

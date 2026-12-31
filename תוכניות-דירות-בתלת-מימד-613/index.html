@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>תוכניות דירות בתלת מימד 613</title>
+<meta property="og:title" content="תוכניות דירות בתלת מימד 613">
+<meta property="og:description" content="חיפוש דירה לפי מספר בניין וצפייה בה בתלת מימד">
+<meta name="claude:search" content="Interactive 3D viewer for the first-floor apartments of a 36-building housing project. Search by building number and apartment number, then rotate the furnished model, view it from above, or walk through the rooms. Hebrew, light oak interior. Also: floor plans, virtual tour, dollhouse view.">
+<meta name="description" content="חיפוש דירה לפי מספר בניין וצפייה בה בתלת מימד">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body class="home">
+<div id="home">
+  <div class="top">
+    <h1>הקריה החרדית ברמות ים</h1>
+    <p>הדמיות תלת מימד של הדירות, עם כיווני אוויר והתוכנית המקורית</p>
+    <form id="find" role="search">
+      <label for="q">מספר בניין ומספר דירה</label>
+      <div><input id="q" type="text" inputmode="text" autocomplete="off" placeholder="לדוגמה: בניין 52 דירה 5"><button>חיפוש</button></div>
+      <p id="msg" role="status"></p>
+    </form>
+  </div>
+  <section id="picked" hidden aria-live="polite"><h2 id="p-title"></h2><p id="p-sub"></p><div id="cards"></div></section>
+  <section><h2>כל הבניינים</h2><div id="buildings"></div></section>
+  <p class="foot">הדמיה להמחשה בלבד. התוכניות אינן סופיות וייתכנו בהן שינויים. הריהוט, הצבעים והגבהים אינם חלק מהמפרט.</p>
+</div>
+<header>
+  <a id="back" href="">כל הבניינים</a>
+  <h1 id="title"></h1>
+  <nav id="apts" aria-label="דירות בבניין"></nav>
+  <p id="sub"></p>
+  <a id="pdf" target="_blank" rel="noopener">התוכנית המקורית (PDF)</a>
+  <nav id="modes" aria-label="סוג תצוגה">
+    <button data-mode="over" aria-pressed="true">מבט כללי</button>
+    <button data-mode="top" aria-pressed="false">מלמעלה</button>
+    <button data-mode="walk" aria-pressed="false">סיור בדירה</button>
+  </nav>
+</header>
+<main id="stage">
+  <p id="load">טוען את הדירה…</p>
+  <div id="labels"></div>
+  <div id="compass" role="img"><svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="47"/><g id="needle"><path class="n" d="M0-25L8 0H-8z"/><path class="s" d="M0 25L8 0H-8z"/><g transform="translate(0 -36)"><text class="n">צפון</text></g><g transform="translate(36 0)"><text>מז׳</text></g><g transform="translate(0 36)"><text>ד׳</text></g><g transform="translate(-36 0)"><text>מע׳</text></g></g></svg></div>
+  <p id="hint"></p>
+  <div id="pad" dir="ltr">
+    <button data-k="l" aria-label="פנייה שמאלה"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button data-k="f" aria-label="קדימה"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
+    <button data-k="b" aria-label="אחורה"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+    <button data-k="r" aria-label="פנייה ימינה"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</main>
+<aside>
+  <section><h2>חדרים <small>מידות מהתוכנית, בס"מ</small></h2><div id="rooms"></div></section>
+  <section id="air"><h2>כיווני אוויר</h2><p></p></section>
+  <section id="toggles">
+    <label><input type="checkbox" id="t-furniture">ריהוט</label>
+    <label><input type="checkbox" id="t-labels">שמות ומידות</label>
+    <label><input type="checkbox" id="t-low">קירות נמוכים</label>
+  </section>
+  <p id="note">הדמיה להמחשה בלבד. התוכנית אינה סופית וייתכנו בה שינויים. הריהוט, הצבעים והגבהים אינם חלק מהמפרט.</p>
+</aside>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

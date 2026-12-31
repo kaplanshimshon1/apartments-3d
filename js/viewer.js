@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 // open(type, mirror, dims): מציג דירה אחת. mirror = הדירה בבניין הזה היא תמונת ראי של המודל. מחזיר פונקציה שסוגרת הכול.
-export async function open(type, mirror, dims = {}) {
+export async function open(type, mirror, dims = {}, north = 0) {
 const DIR = `models/${type}/`, off = new AbortController(), on = { signal: off.signal };
 const $ = id => document.getElementById(id), stage = $('stage'); let alive = true, raf = 0;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, phone = matchMedia('(pointer: coarse)').matches;
@@ -169,6 +169,8 @@ function tick(now) {
   } else if (orbit.update()) poke();
   if (dirty <= 0) return; dirty--;       // מציירים רק כשמשהו השתנה, כדי לחסוך סוללה
   renderer.render(scene, camera);
+  { const e = camera.matrixWorld.elements, a = north * Math.PI / 180, x = Math.sin(a), z = -Math.cos(a), t = Math.atan2(x * e[0] + z * e[2], x * (e[4] - e[8]) + z * (e[6] - e[10])) * 180 / Math.PI; // מצפן
+    $('needle').setAttribute('transform', `rotate(${t.toFixed(1)})`); for (const q of $('needle').querySelectorAll('text')) q.setAttribute('transform', `rotate(${(-t).toFixed(1)})`); }
   if (!$('labels').hidden) { const put = []; for (const l of labels) { // תווית שעולה על תווית קודמת מוסתרת
     v.copy(l.p).project(camera); const x = (v.x + 1) / 2 * stage.clientWidth, y = (1 - v.y) / 2 * stage.clientHeight; l.w ||= l.d.offsetWidth; l.h ||= l.d.offsetHeight;
     const hit = put.some(q => Math.abs(q.x - x) < (q.w + l.w) / 2 - 6 && Math.abs(q.y - y) < (q.h + l.h) / 2 - 4); if (!hit) put.push({ x, y, w: l.w, h: l.h });
