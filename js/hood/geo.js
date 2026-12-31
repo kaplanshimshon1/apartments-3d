@@ -61,6 +61,7 @@ const B = { 1: [[-12.6, 0], [0, 12.6]], 2: [[-11.1, 0], [0, 11.1]], 3: [[-8.7, 0
 const C = { 1: [[-12.25, 3.3], [3.3, 12.6]], 2: [[-12.25, -.1], [3.3, 11.1]], 3: [[-9.45, -.1], [3.3, 9.9]], 4: [[-6.9, -.1], [3.3, 7.85]], 5: [[-4.4, 0], [3.3, 7.05]] }; // דירת 5 חדרים ודירת 3 חדרים
 export const KINDS = {
   A21: { top: 5, front: C, back: B, last: 'pent' }, A25: { top: 6, front: C, back: B, last: 'pent' }, A3: { top: 6, front: C, back: B, last: 'duplex' }, A4: { top: 6, front: B, back: C, last: 'duplex' }, C: { top: 6, front: B, back: B, last: 'corner', from: 2 } };
+const edge = (K, sz) => (sz > 0 ? K.front : K.back) === C ? 11.05 : 12.3;   // מעל דירת 3 החדרים הבניין צר יותר
 const winB = f => [-1, 1].flatMap(s => [[s * 2.05, 2.7, .02, 2.25], [s * 5.45, 1.3, 1, 1.2], [s * 8.05, .5, 1.45, .75], f === 1 ? [s * 10.9, 1, .02, 2.2, 'door'] : [s * 10.7, 1.3, 1, 1.2]]);
 const winC = f => [[f === 1 ? -11 : -10.6, f < 3 ? 1 : 1.3, f < 3 ? .02 : 1, f < 3 ? 2.2 : 1.2, f < 3 ? 'door' : ''], [-8.2, .5, 1.45, .75], [-5.9, 1.3, 1, 1.2], [-2.2, 3, .02, 2.25], [1.4, 1.2, 1, 1.2], [5.2, 2.8, .02, 2.25], [9.1, 1.3, 1, 1.2]];
 const flip = w => w.map(v => [-v[0], ...v.slice(1)]);
@@ -78,9 +79,10 @@ export function balconies(kind, mirror) {
   for (let f = 1; f <= n; f++) {
     const [fl, fr] = K.front[f], [bl, br] = K.back[f], liv = (set, q, side) => set === B ? side * 2.05 : side < 0 ? -2.2 : 5.2;
     for (const [q, r, sd, z] of [[0, fl, -1, 1], [1, bl, -1, -1], [2, br, 1, -1], [3, fr, 1, 1]]) add(4 * f + q, f, r[0] + .08, r[1] - .08, z > 0 ? D : -D - OUT, z > 0 ? D + OUT : -D, [0, z], [liv(z > 0 ? K.front : K.back, q, sd), z * (D + .65)]);
+    if (f === 1) for (const [set, q, z] of [[K.front, 3, 1], [K.back, 2, -1]]) if (set === C) { const o = out.find(v => v.apt === 4 + q), a = 11.1 * s, b = 12.6 * s; o.side = [s, 0]; o.wing = { x0: Math.min(a, b), x1: Math.max(a, b), z0: z > 0 ? 6.2 : -D, z1: z > 0 ? D : -6.2 }; }   // מרפסת דירת 3 החדרים ממשיכה לצד הבניין
   }
-  if (K.last === 'pent') for (const sd of [-1, 1]) add(4 * K.top + (sd > 0 ? 1 : 0), K.top, sd < 0 ? -12.23 : 0, sd < 0 ? 0 : 12.23, 6, D, [0, 1], [sd * 5.5, D - 1.9]);
-  else for (const [q, sx, sz] of [[0, -1, 1], [1, -1, -1], [2, 1, -1], [3, 1, 1]]) add(24 + q, 6, sx > 0 ? 9.25 : -12.3, sx > 0 ? 12.3 : -9.25, sz > 0 ? 6.3 : -D, sz > 0 ? D : -6.3, [sx, 0], [sx * 10.7, sz * 7.9]);
+  if (K.last === 'pent') for (const sd of [-1, 1]) add(4 * K.top + (sd > 0 ? 1 : 0), K.top, sd < 0 ? -12.23 : 0, sd < 0 ? 0 : 11.05, 6, D, [0, 1], [sd * 5.5, D - 1.9]);
+  else for (const [q, sx, sz] of [[0, -1, 1], [1, -1, -1], [2, 1, -1], [3, 1, 1]]) add(24 + q, 6, sx > 0 ? 9.25 : -12.3, sx > 0 ? edge(K, sz) : -9.25, sz > 0 ? 6.3 : -D, sz > 0 ? D : -6.3, [sx, 0], [sx > 0 && edge(K, sz) < 12 ? 9.85 : sx * 10.7, sz * 7.9]);
   return out;
 }
 
@@ -96,13 +98,14 @@ export function tower(kind, mirror) {
     } else { face(g, 'f', D, ...fw, a, b, wf(F, f, true)); face(g, 'b', -D, -bw[1], -bw[0], a, b, wf(Bk, f, false)); }
     for (const [s, n] of [[1, 'r'], [-1, 'l']]) { if (half && s < 0) continue;
       const fx = s > 0 ? fw[1] : -fw[0], bx = s > 0 ? bw[1] : -bw[0], q = z => -s * z, S = (c, z0, z1, w = [], m) => { const [p, r] = [q(z0), q(z1)].sort((i, j) => i - j); face(g, n, s * c, p, r, a, b, w.map(v => [q(v[0]), v[1], v[2] + y(f), v[3], v[4]]), m); };
-      S(bx, -D, -6); S(W, -6, -1.6, [[-3.7, 1.15, 1, 1.15]]); S(11, -1.6, 1.66, [], 'louver'); S(W, 1.66, 6.2, f || s < 0 ? [[3.9, 1.15, 1, 1.15]] : [[3.4, 1, 1.4, .7]]); S(fx, 6.2, D);
+      S(bx, -D, -6, f === 1 && s > 0 && Bk === C && !shop ? [[-6.95, .95, .02, 2.2, 'door']] : []); S(W, -6, -1.6, [[-3.7, 1.15, 1, 1.15]]); S(11, -1.6, 1.66, [], 'louver'); S(W, 1.66, 6.2, f || s < 0 ? [[3.9, 1.15, 1, 1.15]] : [[3.4, 1, 1.4, .7]]); S(fx, 6.2, D, f === 1 && s > 0 && F === C && !shop ? [[6.95, .95, .02, 2.2, 'door']] : []);
       const j = (z, x0, x1, f1) => { const [p, r] = [s * x0, s * x1].sort((i, k) => i - k); f1 ? face(g, 'f', z, p, r, a, b) : face(g, 'b', z, -r, -p, a, b); };
       if (W - bx > .02) j(-6, bx, W, false); j(-1.6, 11, W, true); j(1.66, 11, W, false); if (W - fx > .02) j(6.2, fx, W, true);
     }
   }
   const slab = (x0, x1, z0, z1, yy, soft = [.72, .7, .67]) => { g.box('brown', x0, yy - .34, z0, x1, yy, z1, undefined, 'fblr'); g.flat('white', x0, z0, x1, z1, yy - .34, false, soft); g.flat('deck', x0, z0, x1, z1, yy + .01, true); };
-  const green = (x0, x1, z, yy, d) => { for (let x = x0 + .4; x < x1 - .3; x += .55 + rnd() * .5) if (rnd() < .8) shrub(g, x, yy, z, .34, .42 + rnd() * .25, [.4 + rnd() * .25, .56, .24]); if (rnd() < .75) { const x = x0 + .7 + rnd() * (x1 - x0 - 1.4); shrub(g, x, yy + .2, z - d * .15, .45, 1.35, [.4, .58, .28], 11); } g.box('brown', x0 + .12, yy, Math.min(z - .16, z + .16), x1 - .12, yy + .26, Math.max(z - .16, z + .16), [.8, .8, .8], 'fbt'); };
+  const eyes = shop ? [-2.2, 2.2, 6] : [-2.2, -2.05, 2.05, 5.2];   // לא שמים שיח גבוה מול מי שעומד במרפסת
+  const green = (x0, x1, z, yy, d) => { for (let x = x0 + .4; x < x1 - .3; x += .55 + rnd() * .5) if (rnd() < .8) shrub(g, x, yy, z, .34, .42 + rnd() * .25, [.4 + rnd() * .25, .56, .24]); { const x = x0 + .7 + rnd() * (x1 - x0 - 1.4); if (eyes.every(e => Math.abs(e - x) > 1.9)) shrub(g, x, yy + .2, z - d * .15, .45, 1.35, [.4, .58, .28], 11); } g.box('brown', x0 + .12, yy, Math.min(z - .16, z + .16), x1 - .12, yy + .26, Math.max(z - .16, z + .16), [.8, .8, .8], 'fbt'); };
   const list = balconies(kind, false), lastF = K.last === 'pent' ? K.top - 1 : 5, beam = (x0, y0, z0, x1, y1, z1) => g.box('brown', Math.min(x0, x1), y0, Math.min(z0, z1), Math.max(x0, x1), y1, Math.max(z0, z1));
   for (const s of [1, -1]) {
     const set = shop ? B : s > 0 ? K.front : K.back, zi = s * D, zo = s * (D + OUT), z0 = Math.min(zi, zo), z1 = Math.max(zi, zo), er = zo - s * .06;
@@ -110,7 +113,7 @@ export function tower(kind, mirror) {
       const yy = y(b.f), L = Math.abs(b.x0) < .3 || Math.abs(b.x0 - 3.38) < .02, R = Math.abs(b.x1) < .3 && b.x1 > -.09 || Math.abs(b.x1 - 3.22) < .02; slab(b.x0 - .08, b.x1 + .08, z0, z1, yy);
       const p = [[b.x1, er], [b.x0, er]]; if (!R) p.unshift([b.x1, zi]); if (!L) p.push([b.x0, zi]); rail(g, p, yy); green(b.x0 + .1, b.x1 - .1, zo - s * .28, yy, s);
     }
-    if (set === C) { const yy = y(1); slab(11.1, 12.68, s > 0 ? 6.2 : -D, s > 0 ? D : -6.2, yy); rail(g, [[12.6, s * 6.2], [12.6, s * D]], yy); }
+    if (set === C) { const yy = y(1); slab(11.1, 12.6, s > 0 ? 6.2 : -D, s > 0 ? D : -6.2, yy); rail(g, [[12.52, s * 6.2], [12.52, s * D]], yy); for (let z = 6.6; z < 9.6; z += .6) shrub(g, 12.28, yy, s * z, .3, .45 + rnd() * .3, [.42 + rnd() * .2, .56, .26]); g.box('brown', 12.1, yy, s > 0 ? 6.3 : -D - .1, 12.44, yy + .26, s > 0 ? D + .1 : -6.3, [.8, .8, .8], 'fblrt'); }
     const cols = set === B ? [-4.7, 4.3] : [-6.9, 3.25], topY = y(lastF + 1), low = shop ? 0 : 0, f0 = shop ? 2 : 1;
     for (const x of cols) beam(x, (shop && x < 0 ? y(2) - .3 : 0) * low + (shop && x < 0 ? 6 : y(1) - .34), zo, x + .4, topY + .15, zo + s * .42);
     beam(cols[0], topY - .3, zo, cols[1] + .4, topY + .15, zo + s * .42); for (const x of [cols[0], (cols[0] + cols[1]) / 2, cols[1]]) beam(x, topY - .3, zi, x + .4, topY + .15, zo);
@@ -120,27 +123,27 @@ export function tower(kind, mirror) {
   else g.box('stone', 2.36, 0, D, 2.62, y(2) - .34, D + OUT, undefined, 'fblr');
   if (shop) for (let i = 0; i < 1; i++) { slab(2.4, 12.6, D, D + OUT, y(1)); rail(g, [[12.6, D], [12.6, D + OUT - .06], [2.7, D + OUT - .06]], y(1)); green(2.9, 12.3, D + OUT - .3, y(1), 1); slab(.1, 12.6, -D - OUT, -D, y(1)); rail(g, [[12.6, -D], [12.6, .06 - D - OUT], [.1, .06 - D - OUT]], y(1)); }
   // הקומות העליונות
-  const T = K.top, yt = y(T), par = .75, roof = (x0, x1, z0, z1, yy) => { g.flat('roof', x0, z0, x1, z1, yy); for (const [a, b, c, d] of [[x0, z0, x1, z0 + .2], [x0, z1 - .2, x1, z1], [x0, z0 + .2, x0 + .2, z1 - .2], [x1 - .2, z0 + .2, x1, z1 - .2]]) g.box('stone', a, yy, b, c, yy + par, d, undefined, 'fblrt'); };
+  const T = K.top, yt = y(T), par = .75, deckAt = h => { for (const [set, a, b] of [[K.front, 6.2, D], [K.back, -D, -6]]) { const c = set === C && !shop; g.flat('deck', c ? -12.23 : -12.5, a, c ? 11.1 : 12.5, b, h); } for (const [x, a, b] of [[W, -6, -1.6], [11, -1.6, 1.66], [W, 1.66, 6.2]]) g.flat('deck', -x, a, x, b, h); }, roof = (x0, x1, z0, z1, yy) => { g.flat('roof', x0, z0, x1, z1, yy); for (const [a, b, c, d] of [[x0, z0, x1, z0 + .2], [x0, z1 - .2, x1, z1], [x0, z0 + .2, x0 + .2, z1 - .2], [x1 - .2, z0 + .2, x1, z1 - .2]]) g.box('stone', a, yy, b, c, yy + par, d, undefined, 'fblrt'); };
   const mass = (x0, x1, z0, z1, a, b, w = {}, cap = true) => { face(g, 'f', z1, x0, x1, a, b, w.f); face(g, 'b', z0, -x1, -x0, a, b, w.b); face(g, 'r', x1, -z1, -z0, a, b, w.r); face(g, 'l', x0, z0, z1, a, b, w.l); if (cap) roof(x0, x1, z0, z1, b); };
   const perg = (x0, x1, z0, z1, yy) => { g.box('brown', x0, yy - .3, z0, x1, yy, z0 + .3); g.box('brown', x0, yy - .3, z1 - .3, x1, yy, z1); g.box('brown', x0, yy - .3, z0, x0 + .3, yy, z1); g.box('brown', x1 - .3, yy - .3, z0, x1, yy, z1); };
   const plants = (x, z, yy, n = 3) => { for (let i = 0; i < n; i++) shrub(g, x + (rnd() - .5) * 1.6, yy, z + (rnd() - .5) * 1.2, .55, 1 + rnd() * .7, [.4, .6, .3], 10); };
   if (K.last === 'pent') {
     const b = yt + FL, w = v => v.map(q => [q[0], q[1], q[2] + yt, q[3], q[4]]);
-    g.flat('deck', -W, -D, W, D, yt + .01);
+    deckAt(yt + .01);
     mass(-12.5, -1.3, -D, -6, yt, b, { b: w([[3.2, 1.3, 1, 1.2], [5.6, 1.3, 1, 1.2], [8.05, .5, 1.45, .75], [10.8, 1.3, 1, 1.2]]) }); mass(1.3, 12.5, -D, -6, yt, b, { b: w([[-3.2, 1.3, 1, 1.2], [-5.6, 1.3, 1, 1.2], [-8.05, .5, 1.45, .75], [-10.8, 1.3, 1, 1.2]]) });
     mass(-W, W, -6, -1.6, yt, b, { r: w([[3.7, 1.15, 1, 1.15]]), l: w([[-3.7, 1.15, 1, 1.15]]), b: w([[0, 1.8, .02, 2.2, 'door']]) }); mass(-10.95, 10.95, -1.6, 1.75, yt, b, { r: w([[0, 1.6, 1, 1.2]]), l: w([[0, 1.6, 1, 1.2]]) });
-    for (const s of [-1, 1]) { const [p, q] = s > 0 ? [1.9, 9.25] : [-9.25, -1.9]; mass(p, q, 1.75, 6.03, yt, b, { f: w([[s * 5.6, 4.2, .02, 2.3]]), [s > 0 ? 'r' : 'l']: w([[s > 0 ? -3.9 : 3.9, 2.6, .02, 2.3]]) }); perg(p - .3, q + .3, 6.03, 8.3, b + .05); plants(s * 11.2, 8.4, yt, 4); plants(s * 1.2, 8.7, yt, 2);
+    for (const s of [-1, 1]) { const [p, q] = s > 0 ? [1.9, 9.25] : [-9.25, -1.9]; mass(p, q, 1.75, 6.03, yt, b, { f: w([[s * 5.6, 4.2, .02, 2.3]]), [s > 0 ? 'r' : 'l']: w([[s > 0 ? -3.9 : 3.9, 2.6, .02, 2.3]]) }); perg(p - .3, q + .3, 6.03, 8.3, b + .05); plants(s > 0 ? 10.1 : -11.2, 8.4, yt, 4); plants(s * 1.2, 8.7, yt, 2);
       g.box('stone', s > 0 ? .1 : -.25, yt, 3.5, s > 0 ? .25 : -.1, yt + 1.9, D, undefined, 'fblrt'); table(g, s * 5.4, 7.7, yt); }
-    g.box('stone', -1.9, yt, 1.75, 1.9, b, 2.6, undefined, 'fbt'); const z = D - .08; rail(g, [[-W + .1, 1.75], [-W + .1, 6.2], [-12.15, 6.2], [-12.15, z], [12.15, z], [12.15, 6.2], [W - .1, 6.2], [W - .1, 1.75]], yt + .12, 1); g.box('stone', -12.23, yt, D - .2, 12.23, yt + .12, D, undefined, 'fbt'); rail(g, [[1.3, .1 - D], [-1.3, .1 - D]], yt);
+    g.box('stone', -1.9, yt, 1.75, 1.9, b, 2.6, undefined, 'fbt'); const z = D - .08; rail(g, [[-W + .1, 1.75], [-W + .1, 6.2], [-12.15, 6.2], [-12.15, z], [11.02, z], [11.02, 6.2], [W - .1, 6.2], [W - .1, 1.75]], yt + .12, 1); g.box('stone', -12.23, yt, D - .2, 11.1, yt + .12, D, undefined, 'fbt'); rail(g, [[1.3, .1 - D], [-1.3, .1 - D]], yt);
   } else if (K.last === 'duplex') {
-    const b = yt + FL, e = b + FL, w = (v, h = yt) => v.map(q => [q[0], q[1], q[2] + h, q[3], q[4]]); g.flat('deck', -W, -D, W, D, yt + .01);
+    const b = yt + FL, e = b + FL, w = (v, h = yt) => v.map(q => [q[0], q[1], q[2] + h, q[3], q[4]]); deckAt(yt + .01);
     for (const s of [1, -1]) { const [z0, z1] = s > 0 ? [6.2, D] : [-D, -6], n = s > 0 ? 'f' : 'b', V = h => [[-6.3, 2.4, .02 + .6, 1.65], [-1.7, 1.3, 1, 1.2], [1.7, 1.3, 1, 1.2], [6.3, 2.4, .02 + .6, 1.65]];
       mass(-9.2, 9.2, z0, z1, yt, b, { [n]: w(V()), r: w([[-(z0 + z1) / 2, 2.2, .02, 2.3]]), l: w([[(z0 + z1) / 2, 2.2, .02, 2.3]]) }, false); mass(-6.6, 6.6, z0, z1, b, e, { [n]: w([[-4.7, 1.3, 1, 1.2], [-1.7, 1.3, 1, 1.2], [1.7, 1.3, 1, 1.2], [4.7, 1.3, 1, 1.2]], b), r: w([[-(z0 + z1) / 2, 1.8, .02, 2.3]], b), l: w([[(z0 + z1) / 2, 1.8, .02, 2.3]], b) }); g.flat('deck', -9.2, z0, 9.2, z1, b + .01);
-      for (const q of [1, -1]) { const zz = s > 0 ? D - .08 : .08 - D, zi = s * 6.2, X = q * 12.2; rail(g, q * s > 0 ? [[X, zi], [X, zz], [q * 9.2, zz]] : [[q * 9.2, zz], [X, zz], [X, zi]], yt); rail(g, [[q * 9.1, zi], [q * 9.1, zz], [q * 6.6, zz]], b); perg(Math.min(q * 9.2, q * 12.5), Math.max(q * 9.2, q * 12.5), z0, z1, b); perg(Math.min(q * 6.6, q * 9.4), Math.max(q * 6.6, q * 9.4), z0, z1, e); plants(q * 11.5, s * 8.8, yt, 3); plants(q * 8.4, s * 8.9, b, 2); } }
+      for (const q of [1, -1]) { const zz = s > 0 ? D - .08 : .08 - D, zi = s * 6.2, E = q > 0 ? edge(K, s) : 12.3, X = q * (E - .06); rail(g, q * s > 0 ? [[X, zi], [X, zz], [q * 9.2, zz]] : [[q * 9.2, zz], [X, zz], [X, zi]], yt); rail(g, [[q * 9.1, zi], [q * 9.1, zz], [q * 6.6, zz]], b); perg(Math.min(q * 9.2, q * (E + .1)), Math.max(q * 9.2, q * (E + .1)), z0, z1, b); perg(Math.min(q * 6.6, q * 9.4), Math.max(q * 6.6, q * 9.4), z0, z1, e); plants(q * (E - .85), s * 8.8, yt, 2); plants(q * 8.4, s * 8.9, b, 2); } }
     mass(-W, W, -6, -1.6, yt, e, { r: [yt, b].flatMap(h => w([[3.7, 1.15, 1, 1.15]], h)), l: [yt, b].flatMap(h => w([[-3.7, 1.15, 1, 1.15]], h)) }); mass(-W, W, 1.66, 6.2, yt, e, { r: [yt, b].flatMap(h => w([[-3.9, 1.15, 1, 1.15]], h)), l: [yt, b].flatMap(h => w([[3.9, 1.15, 1, 1.15]], h)) });
     for (const s of [1, -1]) { face(g, s > 0 ? 'r' : 'l', s * 11, -1.66, 1.6, yt, b, [], 'louver'); g.flat('deck', s > 0 ? 7.5 : -11, -1.6, s > 0 ? 11 : -7.5, 1.66, b + .01); rail(g, [[s * 10.95, 1.66], [s * 10.95, -1.6]], b); } mass(-7.5, 7.5, -1.6, 1.66, b, e, { r: w([[-1, 1, .02, 2.2, 'door'], [1, 1, .02, 2.2, 'door']], b), l: w([[-1, 1, .02, 2.2, 'door'], [1, 1, .02, 2.2, 'door']], b) });
   } else {
-    const b = yt + FL, w = v => v.map(q => [q[0], q[1], q[2] + yt, q[3], q[4]]); g.flat('deck', -W, -D, W, D, yt + .01);
+    const b = yt + FL, w = v => v.map(q => [q[0], q[1], q[2] + yt, q[3], q[4]]); deckAt(yt + .01);
     mass(-W, W, -6.13, 6.13, yt, b, { r: w([[3.7, 1.15, 1, 1.15], [-3.9, 1.15, 1, 1.15]]), l: w([[-3.7, 1.15, 1, 1.15], [3.9, 1.15, 1, 1.15]]), f: w([[-11, 2, .02, 2.3], [11, 2, .02, 2.3], [-1.2, 1.8, .02, 2.3], [1.2, 1.8, .02, 2.3]]), b: w([[-11, 2, .02, 2.3], [11, 2, .02, 2.3], [-1.2, 1.8, .02, 2.3], [1.2, 1.8, .02, 2.3]]) });
     for (const s of [1, -1]) { const [z0, z1] = s > 0 ? [6.13, D] : [-D, -6.13], n = s > 0 ? 'f' : 'b'; for (const q of [1, -1]) { const [p, r] = q > 0 ? [2.53, W - 3.2] : [3.2 - W, -2.53]; mass(p, r, z0, z1, yt, b, { [n]: w([[q * s * (s > 0 ? s : -1) * 6.6 * (s > 0 ? 1 : 1), 1.3, 1, 1.2]].map(v => [s > 0 ? q * 6.6 : -q * 6.6, ...v.slice(1)])) }); const X = q * (W - .08), zz = s * (D - .08), xi = q * (W - 3.2); rail(g, [[xi, zz], [X, zz], [X, s * 6.13]], yt); perg(Math.min(xi, q * (W + .4)), Math.max(xi, q * (W + .4)), s > 0 ? 6.13 : -8.2, s > 0 ? 8.2 : -6.13, b - .15); plants(q * (W - .9), s * 8.6, yt, 2); } rail(g, [[-2.53, s * (D - .08)], [2.53, s * (D - .08)]], yt); g.box('stone', -.1, yt, z0, .1, yt + 1.9, z1, undefined, 'fblrt'); }
   }
