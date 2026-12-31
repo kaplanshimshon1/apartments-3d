@@ -101,11 +101,12 @@ export const F = {
   coffee(k, { w, d }) { k.box(w, .04, d, 0, .38, d / 2, 'wood', .015); k.box(w - .2, .025, d - .15, 0, .14, d / 2, 'wood'); legs(k, w - .06, d, .38, .045, 'wood'); k.cyl(.09, .07, -.2, .42, d / 2, 'white', null, .13); return [w, d]; },
   bookcase(k, { w }) {
     const n = Math.round(w / .93), cw = w / n, H = 2.35, D = .36;
-    k.box(w, H, .02, 0, 0, .01, 'wood'); k.box(w, .55, D, 0, 0, D / 2, 'wood'); fronts(k, -w / 2, w / 2, n * 2, .03, .5, D, 'wood');
-    for (let i = 0; i <= n; i++) k.box(.03, H, D, Math.max(-w / 2 + .015, Math.min(w / 2 - .015, -w / 2 + i * cw)), 0, D / 2, 'wood');
+    k.box(w - .04, H - .004, .02, 0, 0, .012, 'wood'); // שום לוח לא יושב בדיוק במישור של לוח אחר, אחרת האור יוצא שחור
+    k.box(w - .04, .55, D - .004, 0, 0, D / 2 - .002, 'wood'); fronts(k, -w / 2, w / 2, n * 2, .03, .5, D, 'wood');
+    for (let i = 0; i <= n; i++) k.box(.03, H, D, Math.max(-w / 2 + .015, Math.min(w / 2 - .015, -w / 2 + i * cw)), 0, D / 2 + (i % n ? -.003 : .001), 'wood');
     const sh = (H - .57) / 5;
     for (let s = 0; s <= 5; s++) {
-      k.box(w, .028, D, 0, .55 + s * sh, D / 2, 'wood'); if (s === 5) break;
+      k.box(w - .04, .028, D, 0, .55 + s * sh, D / 2, 'wood'); if (s === 5) break;
       for (let c = 0; c < n; c++) {
         let x = -w / 2 + c * cw + .03; const end = -w / 2 + (c + 1) * cw - .03;
         while (x < end - .05) { // סדרות ספרים: כמה כרכים זהים ברצף

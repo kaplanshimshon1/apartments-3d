@@ -59,8 +59,13 @@ def denoise(img, name):   # מצלמים את המפה כמישור זוהר ו�
 def bake(o, name, sz, spp):
     global size; size = sz; img = raw(o, name, sz, spp); log('baked', name); p = denoise(img, name)
     np.save(f'{out}/{name}.npy', p.astype(np.float16)); log('denoised', name, 'pct', np.percentile(p.max(-1), [5, 50, 90, 99, 99.9]).round(2)); bpy.data.images.remove(img)
-S0 = size; bake(J['A'], 'A', S0, spp); bake(J['B'], 'B', S0, spp)
-J['B'].hide_render = True; bake(J['A'], 'A0', min(2048, max(1024, S0*2//3)), spp); J['B'].hide_render = False
+ONLY = os.environ.get('ONLY') == 'B'   # רק תאורת הרהיטים, כשהדירה עצמה לא השתנתה
+S0 = size
+if not ONLY: bake(J['A'], 'A', S0, spp)
+bake(J['B'], 'B', S0, spp)
+J['B'].hide_render = True
+if not ONLY: bake(J['A'], 'A0', min(2048, max(1024, S0*2//3)), spp)
+J['B'].hide_render = False
 for m in bpy.data.materials:
     if m.name in metal:
         i = m.node_tree.nodes['Principled BSDF'].inputs['Metallic']; i.default_value = metal[m.name][0]

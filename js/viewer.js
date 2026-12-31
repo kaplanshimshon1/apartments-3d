@@ -15,7 +15,7 @@ renderer.toneMapping = THREE.NeutralToneMapping;
 const canvas = renderer.domElement; stage.prepend(canvas); $('load').hidden = false; $('load').textContent = 'טוען את הדירה…';
 const close = () => { alive = false; off.abort(); cancelAnimationFrame(raf); ro?.disconnect(); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); $('labels').replaceChildren(); $('rooms').replaceChildren(); document.body.classList.remove('walk'); delete window.apt; };
 let ro = null; try {
-const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 1, .05, 200); camera.rotation.order = 'YXZ';
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 1, .1, 200); camera.rotation.order = 'YXZ';
 
 // --- טעינה, עם התקדמות אמיתית
 const progress = e => { if (alive && e.total) $('load').textContent = `טוען את הדירה… ${Math.min(99, Math.round(e.loaded / e.total * 100))}%`; };
@@ -57,7 +57,11 @@ for (const o of meshes) {
   const g = top.name[0], n = o.material.name, m = o.material = g === 'g' || g === 'C' ? o.material : own(g, o.material); o.matrix.copy(o.matrixWorld); o.matrix.decompose(o.position, o.quaternion, o.scale);
   (g === 'B' ? furniture : house).add(o); if (n === 'mirror') m.color.set('#eef2f2'); m.side = m.alphaTest ? THREE.DoubleSide : THREE.FrontSide;
   if (g === 'g') { m.transparent = true; m.opacity = .13; m.depthWrite = false; m.roughness = .02; m.metalness = 0; m.color.set('#dcebee'); m.side = THREE.DoubleSide; }
-  else if (g === 'C') o.material = new THREE.MeshBasicMaterial({ color: n === 'cap' ? '#5a5147' : '#cfc6b4' });
+  else if (g === 'C') { o.material = new THREE.MeshBasicMaterial({ color: n === 'cap' ? '#ffffff' : '#cfc6b4', vertexColors: n === 'cap' });
+    if (n === 'cap') { // יציקת הבטון נמצאת מיד מתחת לריצוף. מורידים אותה מעט וצובעים בגוון הריצוף כדי שלא תציץ דרכו
+      const q = o.geometry.attributes.position, N = o.geometry.attributes.normal, P = new Float32Array(q.count * 3), K = new Float32Array(q.count * 3), dark = new THREE.Color('#5a5147'), tile = new THREE.Color('#f4e6cc'), v = new THREE.Vector3(), inv = o.matrix.clone().invert();
+      for (let i = 0; i < q.count; i++) { v.fromBufferAttribute(q, i).applyMatrix4(o.matrix); const up = v.y < 0 && v.y > -.02; if (up) v.y = -.07; (up && N && Math.abs(N.getY(i)) > .5 ? tile : dark).toArray(K, i * 3); v.applyMatrix4(inv).toArray(P, i * 3); }
+      o.geometry = o.geometry.clone(); o.geometry.setAttribute('position', new THREE.BufferAttribute(P, 3)); o.geometry.setAttribute('color', new THREE.BufferAttribute(K, 3)); o.geometry.computeBoundingSphere(); } }
   else { m.lightMap = g === 'B' ? lightB : lightA; m.lightMapIntensity = 4 * Math.PI; patch(m); if (g === 'A') wallsMat.push(m); for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k]) m[k].anisotropy = renderer.capabilities.getMaxAnisotropy(); }
   all.push(o.material); if (n === 'ceil' || n === 'roof') roof.push(o);
   if (g !== 'g') { const c = new THREE.Mesh(o.geometry, caps); c.position.copy(o.position); c.quaternion.copy(o.quaternion); c.scale.copy(o.scale); c.userData.cap = true; c.visible = false; (g === 'B' ? furniture : house).add(c); }
