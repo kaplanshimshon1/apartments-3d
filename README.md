@@ -51,3 +51,8 @@
 
 ## הפעלה במחשב
 האתר צריך לרוץ מכתובת אינטרנט ולא מקובץ. במחשב: `npx http-server .`
+
+### המראה של השכונה
+- `assets/hood/` – חומרים מצולמים: אבן, גדרות, ריצוף, אספלט, דשא, עלים ושמיים. מוכנים מראש בעזרת `tools/hood/`.
+- מקורות: צילומי אבן, סלע ושמיים מ-[Poly Haven](https://polyhaven.com) (CC0), דרך החבילה `aframe-enviropacks`. העצים, העלים, הקליפה והדשא מ-[ez-tree](https://github.com/dgreenheck/ez-tree) (MIT, © Daniel Greenheck).
+- `js/hood/real.js` – ההצללה הרכה, השמיים, העצים והמכוניות.

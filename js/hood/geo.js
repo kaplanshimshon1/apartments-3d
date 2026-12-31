@@ -36,10 +36,11 @@ export class Geo {
 }
 
 let seed = 7; export const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; export const reseed = s => { seed = s; };
-// צמח: כרטיסי עלים סביב מרכז
+// צמח: ענפים מצולמים שיוצאים מהבסיס לכל הכיוונים
 export function shrub(g, x, y, z, r, h, col = [.55, .72, .38], n = 6) {
-  for (let i = 0; i < n; i++) { const a = rnd() * 6.28, e = (rnd() - .4) * .9, s = r * (.7 + rnd() * .5), cx = x + Math.cos(a) * r * .35, cz = z + Math.sin(a) * r * .35, cy = y + h * (.35 + rnd() * .4), ux = Math.cos(a) * s, uz = Math.sin(a) * s, k = .75 + rnd() * .4, u = rnd() < .5 ? 0 : .5;
-    g.quad('leaf', [cx - ux, cy - h * .5, cz - uz], [cx + ux, cy - h * .5, cz + uz], [cx + ux + e * h * .3, cy + h * .5, cz + uz], [cx - ux + e * h * .3, cy + h * .5, cz - uz], [[u, 0], [u + .5, 0], [u + .5, .5], [u, .5]], col.map(q => q * k), [Math.sin(a) * .4, .9, Math.cos(a) * .4]); }
+  const t = [Math.min(1.7, (col[0] / col[1]) ** .8 * 1.12), 1, .85 + .3 * col[2] / col[1]], oak = rnd() < .5 ? 0 : .5; n = Math.round(n * 1.25);
+  for (let i = 0; i < n; i++) { const a = i / n * 6.28 + rnd() * .9, tilt = i % 3 ? .35 + rnd() * .75 : rnd() * .3, L = h * (.8 + rnd() * .45), w = Math.max(r * .8, L * .42), ca = Math.cos(a), sa = Math.sin(a), f = rnd() * 3.14, dx = ca * Math.sin(tilt) * L, dy = Math.cos(tilt) * L, dz = sa * Math.sin(tilt) * L; let ux = -sa * Math.cos(f) + ca * Math.sin(f) * Math.cos(tilt), uz = ca * Math.cos(f) + sa * Math.sin(f) * Math.cos(tilt), uy = -Math.sin(f) * Math.sin(tilt); ux *= w; uy *= w; uz *= w;
+    const bx = x + (rnd() - .5) * r * .5, bz = z + (rnd() - .5) * r * .5, by = y - .06 * h, k = .8 + rnd() * .35, lo = t.map(q => q * k * .5), hi = t.map(q => q * k); g.quad('leaf', [bx - ux, by - uy, bz - uz], [bx + ux, by + uy, bz + uz], [bx + ux + dx, by + uy + dy, bz + uz + dz], [bx - ux + dx, by - uy + dy, bz - uz + dz], [[oak, .503], [oak + .5, .503], [oak + .5, .997], [oak, .997]], [lo, lo, hi, hi], [ca * .5, .85, sa * .5]); }
 }
 // קיר חזית עם חלונות. side: f b r l. wins: [מרכז, רוחב, תחתית, גובה, סוג]
 const DIR = { f: (a, y, o, c) => [a, y, c + o], b: (a, y, o, c) => [-a, y, c - o], r: (a, y, o, c) => [c + o, y, -a], l: (a, y, o, c) => [c - o, y, a] };
