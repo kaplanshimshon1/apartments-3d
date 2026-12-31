@@ -114,3 +114,17 @@ svg .in{fill:#ecd9b8}svg .wet{fill:#cfdde8}svg .out{fill:#e4e8dc}
 @media(max-width:820px){#apts{flex-wrap:wrap}#levels{flex:1;order:5}#levels button{flex:1;min-height:40px;padding:0 8px}}
 #apts a{padding:0 8px}.shop #toggles .low,.names .label span{display:none}.shop .label{pointer-events:auto;cursor:pointer}.shop .label:hover{background:var(--acc);color:#fff}
 svg.big polygon{stroke-width:.3}
+/* סיור בשכונה */
+.tour{display:flex;align-items:center;justify-content:center;width:fit-content;min-height:54px;margin:16px 0 0;padding:0 24px;border:2px solid #fff;border-radius:12px;color:#fff;font-size:18px;font-weight:700;text-decoration:none}
+.tour:hover{background:#fff;color:var(--ink)}
+.hood .label.num{padding:1px 7px;font-weight:700;pointer-events:auto;cursor:pointer}.hood .label.num:hover{background:var(--acc);color:#fff}
+.hood .label.far{background:#16304cd9;color:#fff}
+#choose{display:grid;grid-template-columns:1fr 1fr;gap:10px}#choose label{font-weight:600;cursor:default}
+#choose select{display:block;width:100%;min-height:46px;margin-top:4px;padding:0 10px;font:inherit;font-size:17px;color:inherit;background:#fff;border:1px solid var(--line);border-radius:10px}
+#choose button{min-height:48px;border:1px solid var(--acc);border-radius:10px;background:none;color:var(--acc);font-weight:700}#choose #see{background:var(--acc);color:#fff}
+#choose button:disabled{opacity:.45;cursor:default}
+#info p{margin:0 0 10px}#info dl{margin:0 0 12px}#info dl div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}#info dt{color:var(--soft)}#info dd{margin:0;font-weight:700;text-align:end}#info a{color:var(--acc);font-weight:600;display:flex;align-items:center;min-height:44px;text-underline-offset:3px}
+#go{position:absolute;bottom:84px;left:50%;transform:translateX(-50%);min-height:50px;padding:0 24px;border:0;border-radius:12px;background:#e2a24a;font-size:18px;font-weight:700;white-space:nowrap}#go[hidden]{display:none}
+@media(max-width:820px){.hood aside{padding:10px 16px;max-height:38vh;overflow-y:auto}.hood #note{padding:0}.hood #info h2{display:block;font-size:17px}#info dl{margin-bottom:4px}#info dl div{padding:4px 0}#info p{margin-bottom:6px}#choose{gap:8px}#choose label{display:flex;align-items:center;gap:8px}#choose select{margin:0;min-height:44px}#choose button{min-height:44px}.hood #compass{top:12px}.hood #hint{inset-inline:88px 12px}.hood aside{max-height:34vh}.hood #note{font-size:12px}}
+.card .links{display:flex;border-top:1px solid var(--line)}.card .links .pdf{border:0;flex:1}
+.hood h1{align-self:center}

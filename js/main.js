@@ -29,7 +29,7 @@ function pick(b) {
     const card = el('div', 'card'), a = el('a', 'open'), doc = el('a', 'pdf', 'התוכנית המקורית (PDF)'); a.href = link(`${b}-${n}`); doc.href = pdf(g, n); doc.target = '_blank'; doc.rel = 'noopener'; doc.setAttribute('aria-label', `התוכנית המקורית של ${name(n)}, קובץ PDF`); const pic = el('div', 'pic'), txt = el('div'), size = el('span', 'dims');
     txt.append(el('b', '', i.shop ? 'חלק מסחרי' : `דירה ${n}${i.kind && ` · ${i.kind}`}`), el('span', '', [i.shop ? i.facts : `${i.rooms} חדרים`, i.floors, i.type && `טיפוס ${i.type}`].filter(Boolean).join(' · ')), size, el('span', 'wind', i.wind[0])); a.append(pic, txt);
     plan(i.types[0]).then(A => { pic.append(sketch(A, i.mirror, i.north)); if (i.shop) return size.append('כולל סיור מהרחוב אל תוך החנויות'); const d = k => i.dims[k] || A.rooms.find(r => r.name === k).dims; size.append('סלון ', ltr(d('חדר דיור')), ' · מרפסת ', ltr(d('מרפסת'))); }).catch(() => {});
-    card.append(a, doc); return card; }));
+    if (i.shop) card.append(a, doc); else { const v = el('a', 'pdf', 'מבט מהמרפסת'), w = el('div', 'links'); v.href = `סיור-בשכונה/#${b}-${n}`; v.setAttribute('aria-label', `מבט מהמרפסת של דירה ${n}`); w.append(v, doc); card.append(a, w); } return card; }));
 }
 const name = n => +n ? `דירה ${n}` : 'החלק המסחרי';
 const ltr = x => { const s = el('bdi', '', x); s.dir = 'ltr'; return s; };

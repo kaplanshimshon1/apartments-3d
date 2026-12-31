@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>סיור בשכונה</title>
+<meta property="og:title" content="סיור בשכונה בתלת מימד">
+<meta property="og:description" content="כל השכונה בתלת מימד: הליכה ברחובות, כניסה ללובי של הבניינים ומבט מהמרפסת של כל דירה">
+<meta name="description" content="כל השכונה בתלת מימד: הליכה ברחובות, כניסה ללובי של הבניינים ומבט מהמרפסת של כל דירה">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body class="hood">
+<header>
+  <a id="back" href="תוכניות-דירות-בתלת-מימד-613/">כל הדירות</a>
+  <h1>סיור בשכונה</h1>
+  <nav id="modes" aria-label="סוג תצוגה">
+    <button data-mode="over" aria-pressed="true">מבט על השכונה</button>
+    <button data-mode="walk" aria-pressed="false">הליכה ברחוב</button>
+  </nav>
+</header>
+<main id="stage">
+  <p id="load">בונה את השכונה…</p>
+  <div id="labels"></div>
+  <div id="compass" role="img" aria-label="חץ צפון"><svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="47"/><g id="needle"><path class="n" d="M0-25L8 0H-8z"/><path class="s" d="M0 25L8 0H-8z"/><g transform="translate(0 -36)"><text class="n">צפון</text></g><g transform="translate(36 0)"><text>מז׳</text></g><g transform="translate(0 36)"><text>ד׳</text></g><g transform="translate(-36 0)"><text>מע׳</text></g></g></svg></div>
+  <p id="hint" role="status"></p>
+  <button id="go" hidden></button>
+  <div id="pad" dir="ltr">
+    <button data-k="l" aria-label="פנייה שמאלה"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button data-k="f" aria-label="קדימה"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
+    <button data-k="b" aria-label="אחורה"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+    <button data-k="r" aria-label="פנייה ימינה"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</main>
+<aside>
+  <section id="choose">
+    <label>בניין <select id="b"></select></label>
+    <label>דירה <select id="a"></select></label>
+    <button id="see">מבט מהמרפסת</button>
+    <button id="lob">כניסה ללובי</button>
+  </section>
+  <section id="info" aria-live="polite"></section>
+  <p id="note">הדמיה להמחשה בלבד. המיקומים נמדדו מתוך מפת הפיתוח, והמרחקים מקורבים. בתי הכנסת, גני הילדים, בתי הספר, גימור הלובי, העצים והנוף הרחוק הם הצעה ולא תוכנית.</p>
+</aside>
+<script type="module" src="js/hood/main.js"></script>
+</body>
+</html>
