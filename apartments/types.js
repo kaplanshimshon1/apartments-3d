@@ -1,6 +1,7 @@
-// כל סוגי הדירות בקומה הראשונה. דירה 6 מגיליון M-A2-25-0-6 היא הבסיס, וכל השאר נבנות ממנה.
+// כל סוגי הדירות בקומות הראשונות (הדירות העליונות נמצאות ב-top.js). דירה 6 מגיליון M-A2-25-0-6 היא הבסיס, וכל השאר נבנות ממנה.
 // בכל הסוגים המטבח, הממ"ד, חדר הרחצה הכללי וחדר השירות נמצאים באותו מקום בדיוק, לכן כולם באותה מערכת קואורדינטות.
 import base from './m-a2-25-0-6.js';
+import upperTypes from './top.js';
 
 const copy = o => structuredClone(o), eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const drop = (list, ...rects) => { for (const r of rects) { const i = list.findIndex(w => eq(w.r || w, r)); if (i < 0) throw new Error('לא נמצא: ' + r); list.splice(i, 1); } };
@@ -166,6 +167,6 @@ const three = () => { const c = core();
   return join(c, x, { origin: [1150, 650] }); };
 const D25 = three(), D3 = bathDoor(three()); room(D3, 'חדר שינה').dims = '330×380';
 
-const T = { b25: B(), b21: B21, b3: B3, c25: C25, c21: C21, c3: C3, d25: D25, d3: D3, j: J, k: K, f: F, s: S, u: U, t6: T6, t7: T7 };
+const T = { b25: B(), b21: B21, b3: B3, c25: C25, c21: C21, c3: C3, d25: D25, d3: D3, j: J, k: K, f: F, s: S, u: U, t6: T6, t7: T7, ...upperTypes(turn) };
 for (const [id, A] of Object.entries(T)) Object.assign(A, { id, title: '', sub: '' });
 export default T;

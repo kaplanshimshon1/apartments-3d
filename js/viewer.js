@@ -3,8 +3,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
-// open(type, mirror, dims): מציג דירה אחת. mirror = הדירה בבניין הזה היא תמונת ראי של המודל. מחזיר פונקציה שסוגרת הכול.
-export async function open(type, mirror, dims = {}, north = 0) {
+// open(type, mirror, dims, north, opt): מציג דירה אחת (או קומה אחת בדופלקס). mirror = הדירה בבניין הזה היא תמונת ראי של המודל. מחזיר פונקציה שסוגרת הכול.
+// opt.mode = איך להתחיל ('over', 'top', 'walk' או 'stairs'), opt.stairs = { name, go(walk) } המעבר לקומה השנייה
+export async function open(type, mirror, dims = {}, north = 0, opt = {}) {
 const DIR = `models/${type}/`, off = new AbortController(), on = { signal: off.signal };
 const $ = id => document.getElementById(id), stage = $('stage'); let alive = true, raf = 0;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, phone = matchMedia('(pointer: coarse)').matches;
@@ -33,6 +34,7 @@ let lightEmpty = null;
 const flipR = ([a, b, c, d]) => mirror ? [-c, b, -a, d] : [a, b, c, d], flipP = ([x, z]) => [mirror ? -x : x, z];
 for (const r of A.rooms) { r.poly = r.poly.map(flipP); r.label = flipP(r.label); r.view = r.view.map(flipP); r.dims = dims[r.name] || r.dims; }
 A.walls = A.walls.map(flipR); A.passages = A.passages.map(flipR); A.core = flipR(A.core);
+if (A.stairs) { A.stairs.arrive = A.stairs.arrive.map(flipP); A.stairs.steps = A.stairs.steps.map(q => [...flipR(q), q[4]]); }
 
 // --- חומרים: כל האור כבר מחושב במפות האור. מהסביבה מגיעות רק השתקפויות
 const cut = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1.25), wallsMat = [], all = [], roof = [];
@@ -94,7 +96,8 @@ try { const s = JSON.parse(localStorage.getItem('apt3d') || '{}'); for (const k 
 // --- ממשק
 $('rooms').innerHTML = A.rooms.map((r, i) => `<button data-i="${i}"><b></b><span dir="ltr"></span></button>`).join('');
 [...$('rooms').children].forEach((b, i) => { b.children[0].textContent = A.rooms[i].name; b.children[1].textContent = A.rooms[i].dims; });
-const labels = A.rooms.map(r => { const d = document.createElement('div'); d.className = 'label'; const b = document.createElement('b'), s = document.createElement('span'); b.textContent = r.name; s.textContent = r.dims; s.dir = 'ltr'; d.append(b, s); $('labels').append(d); return { d, p: new THREE.Vector3(r.label[0], .9, r.label[1]) }; });
+if (opt.stairs) { const b = document.createElement('button'), x = document.createElement('b'); b.className = 'stairs'; x.textContent = opt.stairs.name; b.append(x); b.onclick = () => opt.stairs.go(state.mode === 'walk'); $('rooms').append(b); }
+const labels = A.rooms.map(r => { const d = document.createElement('div'); d.className = 'label'; const b = document.createElement('b'), s = document.createElement('span'); b.textContent = r.name; s.textContent = r.dims; s.dir = 'ltr'; d.append(b); if (r.dims) d.append(s); $('labels').append(d); return { d, p: new THREE.Vector3(r.label[0], .9, r.label[1]) }; });
 
 const EXP = r => (r.exposure || (r.wet ? 1.35 : 1)) * (state.furniture || r.wet ? 1 : .7);   // חדר ריק בהיר יותר
 let fresh = false, yaw = 0, pitch = 0, fly = null, dirty = 3, room = -1; const keys = {};
@@ -118,7 +121,7 @@ function overview(top) {
   state.mode = top ? 'top' : 'over'; mark(-1); room = 0; reflect(0); refresh();
   let [x0, z0, x1, z1] = A.core; if (top && A.big) for (const r of A.rooms) for (const [x, z] of r.poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
   camera.fov = 38; const a = camera.aspect, t = new THREE.Vector3((x0 + x1) / 2, 0, (z0 + z1) / 2 - (top ? .3 : .55));
-  const half = Math.tan(camera.fov * Math.PI / 360), d = Math.max(((z1 - z0) / 2 + (top ? 1 : .2)) / half, ((x1 - x0) / 2 + 1) / (half * a)) * 1.04 + 1.5;
+  const half = Math.tan(camera.fov * Math.PI / 360), d = Math.max(((z1 - z0) / 2 + (top ? 1 : A.stairs ? .7 : .2)) / half, ((x1 - x0) / 2 + 1) / (half * a)) * 1.04 + 1.5;
   camera.position.copy(t).add(top ? new THREE.Vector3(0, d, .01) : new THREE.Vector3(mirror ? -.07 : .07, .84, .54).normalize().multiplyScalar(d));
   orbit.target.copy(t); camera.updateProjectionMatrix(); orbit.update(); fly = null;
 }
@@ -127,9 +130,10 @@ function enter(i) {
   camera.fov = camera.aspect < 1 ? 78 : 64; camera.updateProjectionMatrix();
   camera.position.set(x, 1.55, z); yaw = Math.atan2(x - tx, z - tz); pitch = A.rooms[i].wet ? -.4 : -.13; fly = null; fresh = true;
 }
+function arrive() { const [[x, z], [tx, tz]] = A.stairs.arrive; enter(Math.max(0, roomAt(x, z))); camera.position.set(x, 1.55, z); yaw = Math.atan2(x - tx, z - tz); }   // מגיעים מהמדרגות
 function mark(i) { [...$('rooms').children].forEach((b, j) => { b.setAttribute('aria-pressed', i === j); if (i === j) b.scrollIntoView({ block: 'nearest', inline: 'center' }); }); }
 $('modes').onclick = e => { const m = e.target.closest('button')?.dataset.mode; if (m === 'walk') enter(0); else if (m) overview(m === 'top'); };
-$('rooms').onclick = e => { const b = e.target.closest('button'); if (b) enter(+b.dataset.i); };
+$('rooms').onclick = e => { const b = e.target.closest('button'); if (b?.dataset.i) enter(+b.dataset.i); };
 for (const k of ['furniture', 'labels', 'low']) $('t-' + k).onchange = e => { state[k] = e.target.checked; refresh(); };
 
 // --- תנועה בסיור
@@ -143,10 +147,18 @@ canvas.addEventListener('pointercancel', () => { drag = null; });
 canvas.addEventListener('pointerup', e => {
   if (!drag) return; const tap = Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 7; drag = null; if (!tap) return;
   const b = canvas.getBoundingClientRect(); P.set((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2);
-  ray.setFromCamera(P, camera); if (!ray.ray.intersectPlane(ground, hit) || blocked(hit.x, hit.z)) return;
+  ray.setFromCamera(P, camera); if (opt.stairs && onStairs()) return opt.stairs.go(true);
+  if (!ray.ray.intersectPlane(ground, hit) || blocked(hit.x, hit.z)) return;
   const to = new THREE.Vector3(hit.x, 1.55, hit.z); if (!clear(camera.position, to)) return;
   if (still) { camera.position.copy(to); poke(); } else fly = { a: camera.position.clone(), b: to, t: 0 };
 });
+function onStairs() { // האם הלחיצה פגעה במדרגה, בלי קיר באמצע
+  const { origin: o, direction: d } = ray.ray;
+  for (let t = .1; t < 9; t += .04) { const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t;
+    if (A.stairs.steps.some(([a, b, c, e, h]) => x > a && x < c && z > b && z < e && y < h)) return true;
+    if (y > A.height || (y < 0 && A.stairs.dir === 'up') || (y > 0 && A.walls.some(([a, b, c, e]) => x > a && x < c && z > b && z < e))) return false; }
+  return false;
+}
 const NAV = { ArrowUp: 'f', KeyW: 'f', ArrowDown: 'b', KeyS: 'b', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' };
 addEventListener('keydown', e => { if (state.mode === 'walk' && NAV[e.code] && !e.target.closest?.('input')) { keys[NAV[e.code]] = 1; e.preventDefault(); poke(); } }, on);
 addEventListener('keyup', e => { if (NAV[e.code]) keys[NAV[e.code]] = 0; }, on);
@@ -177,7 +189,7 @@ function tick(now) {
     l.d.style.visibility = hit ? 'hidden' : ''; l.d.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; } }
 }
 let first = true;
-ro = new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); if (first) { first = false; overview(false); } poke(); });
+ro = new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); if (first) { first = false; if (opt.mode === 'stairs' && A.stairs) arrive(); else if (opt.mode === 'walk') enter(0); else overview(opt.mode === 'top'); } poke(); });
 ro.observe(stage);
 canvas.addEventListener('webglcontextrestored', () => { for (const k in envs) delete envs[k]; room = -1; poke(); });
 $('load').hidden = true; raf = requestAnimationFrame(tick);

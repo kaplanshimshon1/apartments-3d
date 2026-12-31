@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Kit, planarUV } from './kit.js';
 import { F } from './furniture.js';
+import { stairs, shaft } from './stairs.js';
 
 const ROT = { S: 0, E: Math.PI / 2, N: Math.PI, W: -Math.PI / 2 };
 
@@ -16,7 +17,8 @@ export function buildApartment(A, mats) {
     const k = new Kit(), top = Math.min(H, cut);
     const seg = (r, a, b, mat = 'wall') => { b = Math.min(b, cut); if (b > a) rectBox(k, r, a, b, mat); };
     const cap = r => rectBox(k, r, top, top + .004, 'cap');
-    for (const r of A.walls) { seg(r, 0, H); cap(r); }
+    for (const r of A.walls) { seg(r, 0, r[4] || H); if (!r[4]) cap(r); }   // r[4] = קיר נמוך מהתקרה
+    stairs(A, k, rectBox, X, Z);
     for (const [x0, y0, x1, y1, h] of A.parapets) { const r = [x0, y0, x1, y1]; seg(r, 0, h, 'parapet'); if (h < cut) seg([x0 - 1, y0 - 1, x1 + 1, y1 + 1], h, h + .04, 'white'); }
     for (const w of A.rails || []) for (let i = 1; i < w.pts.length; i++) { // מעקה מעוגל
       const [[a, b], [c, d]] = [w.pts[i - 1], w.pts[i]], n = Math.hypot(c - a, d - b), ox2 = (d - b) / n * w.t * U / 2, oy2 = -(c - a) / n * w.t * U / 2, l = n / U + .06;
@@ -84,7 +86,7 @@ export function buildApartment(A, mats) {
   const floors = new THREE.Group(), ceiling = new THREE.Group(), slab = new Kit();
   for (const r of A.rooms) {
     const f = polyMesh(r.poly, r.wet ? .002 : 0, r.out ? 'outfloor' : r.wet ? 'wetfloor' : 'floor'); f.userData.walk = true; floors.add(f);
-    if (!r.out) ceiling.add(polyMesh(r.poly, H, 'ceil', true));
+    if (!r.out) ceiling.add(polyMesh(r.ceil || r.poly, H, 'ceil', true));
   }
   for (const o of A.openings) if (!o.sill) { // ספים
     const [x0, y0, x1, y1] = o.r; const f = polyMesh([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], .001, 'floor'); f.userData.walk = true; floors.add(f);
@@ -94,7 +96,9 @@ export function buildApartment(A, mats) {
   for (const [a, b, c, d] of A.passages || []) { const q = [[a, b], [c, b], [c, d], [a, d]]; floors.add(polyMesh(q, 0, 'floor')); ceiling.add(polyMesh(q, H, 'ceil', true)); }
   for (const r of [...A.walls, ...A.parapets, ...A.openings.map(o => o.r)]) rectBox(slab, r, -.25, -.002, 'cap');
   for (const r of A.rooms) for (const [a, b, c, d] of rectsOf(r.poly)) rectBox(slab, [a, b, c, d], -.25, -.004, 'cap');
+  if (A.stairs?.dir === 'up') rectBox(slab, A.stairs.click, -.25, -.004, 'cap');
   floors.add(slab.build(mats));
+  const pit = new Kit(); shaft(A, pit, rectBox); ceiling.add(pit.build(mats));
 
   // --- ריהוט
   const fixed = new Kit(), furn = new Kit(), shadeF = new THREE.Group(), shadeX = new THREE.Group();
@@ -121,8 +125,8 @@ export function buildApartment(A, mats) {
   ceiling.add(spots.build(mats));
   // גג אטום מעל הדירה, כדי שהשמש תיכנס רק מהחלונות
   const roof = new Kit();
-  for (const r of A.rooms) if (!r.out) for (const q of rectsOf(r.poly)) rectBox(roof, q, H + .005, H + .2, 'parapet');
-  for (const r of [...A.walls, ...A.openings.map(o => o.r)]) if (r[1] > 330) rectBox(roof, r, H + .005, H + .2, 'parapet');
+  for (const r of A.rooms) if (!r.out) for (const q of rectsOf(r.ceil || r.poly)) rectBox(roof, q, H + .005, H + .2, 'parapet');
+  for (const r of [...A.walls, ...A.openings.map(o => o.r)]) if (r[1] > (A.front ?? 330) && !r[4]) rectBox(roof, r, H + .005, H + .2, 'parapet');
   ceiling.add(roof.build(mats));
 
   for (const r of A.walls) colliders.push(r);

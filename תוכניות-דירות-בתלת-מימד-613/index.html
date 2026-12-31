@@ -7,7 +7,7 @@
 <title>תוכניות דירות בתלת מימד 613</title>
 <meta property="og:title" content="תוכניות דירות בתלת מימד 613">
 <meta property="og:description" content="חיפוש דירה לפי מספר בניין וצפייה בה בתלת מימד">
-<meta name="claude:search" content="Interactive 3D viewer for the first-floor apartments of a 36-building housing project. Search by building number and apartment number, then rotate the furnished model, view it from above, or walk through the rooms. Hebrew, light oak interior. Also: floor plans, virtual tour, dollhouse view.">
+<meta name="claude:search" content="Interactive 3D viewer for apartments of a 36-building housing project. Includes first-floor apartments, duplexes and penthouses. Search by building number and apartment number, then rotate the furnished model, view it from above, or walk through the rooms. Hebrew, light oak interior. Also: floor plans, virtual tour, dollhouse view.">
 <meta name="description" content="חיפוש דירה לפי מספר בניין וצפייה בה בתלת מימד">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
@@ -33,6 +33,7 @@
   <nav id="apts" aria-label="דירות בבניין"></nav>
   <p id="sub"></p>
   <a id="pdf" target="_blank" rel="noopener">התוכנית המקורית (PDF)</a>
+  <nav id="levels" aria-label="קומה בדופלקס" hidden></nav>
   <nav id="modes" aria-label="סוג תצוגה">
     <button data-mode="over" aria-pressed="true">מבט כללי</button>
     <button data-mode="top" aria-pressed="false">מלמעלה</button>

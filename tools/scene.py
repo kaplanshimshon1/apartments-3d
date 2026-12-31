@@ -204,7 +204,10 @@ class Apt:
         # וילונות פשתן: בצד הפנימי של דלתות ההזזה והיציאה למרפסת
         for o in d['openings']:
             a, b, c, e = o['r']
-            if o['k'] == 'slider':
+            if o['k'] == 'slider' and e-b > c-a:   # דלת הזזה בקיר צד. הווילון בצד של החדר
+                xx = a-.1 if s.indoor(a-.3, (b+e)/2) else c+.1; M = Matrix.Translation((xx, 0, 0)) @ Matrix.Rotation(-math.pi/2, 4, 'Z')
+                s.curtain(b-.1, b+.5, 0, H-.03, M, 6); s.curtain(e-.38, e+.16, 0, H-.03, M, 5); s.rbox(e-b+.34, .05, .03, ((b+e)/2, 0, H-.03), 'white', M, .005)
+            elif o['k'] == 'slider':
                 yy = -(e+.1); s.curtain(a-.22, a+.5, yy, H-.03, I, 6); s.curtain(c-.38, c+.24, yy, H-.03, I, 5); s.rbox(c-a+.6, .05, .03, ((a+c)/2, yy, H-.03), 'white', I, .005)
         # מנורה תלויה מעל כל שולחן אוכל, ותמונות על הקירות (מוגדרות בקובץ הדירה)
         for it in d['decor']:
@@ -222,6 +225,13 @@ class Apt:
                 for x in (-1, 1): s.rbox(f, .03, h+2*f, (x*(w+f)/2, -.015, -f), 'oak', M, .003, seg=1)
                 for z in (-f, h): s.rbox(w, .03, f, (0, -.015, z), 'oak', M, .003, seg=1)
                 s.obj('art', [(-w/2, -.018, 0), (w/2, -.018, 0), (w/2, -.018, h), (-w/2, -.018, h)], [(0, 1, 2, 3)], it['c'], uvs=[(0, 0), (1, 0), (1, 1), (0, 1)], M=M)
+    def indoor(s, x, z):
+        def ins(P):
+            c = False
+            for (a, b), (q, w) in zip(P, P[-1:]+P[:-1]):
+                if (b > z) != (w > z) and x < (q-a)*(z-b)/(w-b)+a: c = not c
+            return c
+        return any(not r['out'] and ins(r['poly']) for r in s.d['rooms'])
     def light(s, overview=False):
         d = s.d; sc = s.sc
         w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (.78, .88, 1, 1); bg.inputs[1].default_value = .7
@@ -231,14 +241,14 @@ class Apt:
         for q in d['openings']:   # אור יום רך מהחלונות
             if q['k'] == 'door': continue
             a, b, c, e = q['r']; cx, cz = (a+c)/2, (b+e)/2; hz = c-a > e-b; ln = c-a if hz else e-b; h = q['head']-q['sill']; z = q['sill']+h/2
-            top = hz and cz < 0; dr = (0, -1, -.25) if top else (1, 0, -.2) if cx < 0 else (-1, 0, -.2)
-            if not hz: dr = (-1, 0, -.2)
+            if hz: dr = (0, -1, -.25) if s.indoor(cx, e+.3) else (0, 1, -.25)   # לתוך החדר
+            else: dr = (-1, 0, -.2) if s.indoor(a-.3, cz) else (1, 0, -.2)
             off = V(dr).normalized()*.17; area(cx+off.x, -cz+off.y, z, ln*.9, h*.9, dr, 13*ln*h, (.93, .97, 1))
         for r in d['rooms']:      # תאורת תקרה חמימה
             if r['out'] or not r['label']: continue
             P = np.array(r['poly']); x0, z0 = P.min(0); x1, z1 = P.max(0); A = .5*abs(sum(P[i][0]*P[(i+1) % len(P)][1]-P[(i+1) % len(P)][0]*P[i][1] for i in range(len(P)))); x, z = r['label']
             area(x, -z, d['height']-.03, min(1.3, (x1-x0)*.5), min(1.3, (z1-z0)*.5), (0, 0, -1), 2.5*A+5, (1, .87, .71))
-        for x, z in d['halls']: area(x, -z, d['height']-.03, 1.6, .5, (0, 0, -1), 10, (1, .87, .71))   # מסדרון
+        for x, z, *y in d['halls']: area(x, -z, y[0] if y else d['height']-.03, 1.6, .5, (0, 0, -1), 10, (1, .87, .71))   # מסדרון
 def setup(sc, spp, x, y):
     sc.render.engine = 'CYCLES'; sc.cycles.samples = spp; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 7; sc.cycles.diffuse_bounces = 5; sc.cycles.sample_clamp_indirect = 6; sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = False
     sc.render.resolution_x = x; sc.render.resolution_y = y; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = .45

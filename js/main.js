@@ -1,9 +1,9 @@
-import { GROUPS, air } from './catalog.js';
+import { GROUPS, apartment } from './catalog.js';
 import { open } from './viewer.js';
 const $ = id => document.getElementById(id), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const HOUSES = new Map(GROUPS.flatMap(g => g.buildings.map(b => [b, g]))), ALL = [...HOUSES.keys()].sort((a, b) => a - b);
 const plans = {}, plan = t => plans[t] ??= fetch(`models/${t}/plan.json`).then(r => { if (!r.ok) throw new Error(t); return r.json(); });
-const link = h => location.pathname + location.search + '#' + h, pdf = (g, n) => `plans/${g.buildings[0]}-${n}.pdf`, level = (g, n) => g.floor + (n > 7 ? 1 : 0);
+const link = h => location.pathname + location.search + '#' + h, pdf = (g, n) => `plans/${g.buildings[0]}-${n}.pdf`;
 const list = a => a.slice(0, -1).join(', ') + ' ו-' + a.at(-1);
 $('back').href = link('');
 let close = null, turn = 0, picked = 0;
@@ -23,11 +23,12 @@ function pick(b) {
   picked = b; const g = HOUSES.get(b), others = g.buildings.filter(x => x !== b);
   for (const c of $('buildings').children) c.setAttribute('aria-pressed', +c.textContent === b);
   $('picked').hidden = false; $('p-title').textContent = `בניין ${b}`;
-  $('p-sub').textContent = `${g.apts[8] ? `קומות ${g.floor} ו-${g.floor + 1}` : `קומה ${g.floor}`} · דגם ${g.model}` + (others.length ? ` · אותן דירות גם ב${others.length > 1 ? 'בניינים' : 'בניין'} ${others.join(', ')}` : '');
-  $('cards').replaceChildren(...Object.entries(g.apts).map(([n, [t, m, kind, rooms, dims = {}]]) => {
-    const card = el('div', 'card'), a = el('a', 'open'), w = air(g, b, n), doc = el('a', 'pdf', 'התוכנית המקורית (PDF)'); a.href = link(`${b}-${n}`); doc.href = pdf(g, n); doc.target = '_blank'; doc.rel = 'noopener'; doc.setAttribute('aria-label', `התוכנית המקורית של דירה ${n}, קובץ PDF`); const pic = el('div', 'pic'), txt = el('div'), size = el('span', 'dims');
-    txt.append(el('b', '', `דירה ${n}`), el('span', '', `${rooms} חדרים${kind ? ` · טיפוס ${kind}` : ''}${g.apts[8] ? ` · קומה ${level(g, n)}` : ''}`), size, el('span', 'wind', `מרפסת ל${w.balcony} · ממ"ד ל${w.side}`)); a.append(pic, txt);
-    plan(t).then(A => { pic.append(sketch(A, m, w.north)); const d = k => dims[k] || A.rooms.find(r => r.name === k).dims; size.append('סלון ', ltr(d('חדר דיור')), ' · מרפסת ', ltr(d('מרפסת'))); }).catch(() => {});
+  $('p-sub').textContent = `דגם ${g.model}` + (others.length ? ` · אותן דירות גם ב${others.length > 1 ? 'בניינים' : 'בניין'} ${others.join(', ')}` : '');
+  $('cards').replaceChildren(...Object.keys(g.apts).map(n => {
+    const i = apartment(g, b, n);
+    const card = el('div', 'card'), a = el('a', 'open'), doc = el('a', 'pdf', 'התוכנית המקורית (PDF)'); a.href = link(`${b}-${n}`); doc.href = pdf(g, n); doc.target = '_blank'; doc.rel = 'noopener'; doc.setAttribute('aria-label', `התוכנית המקורית של דירה ${n}, קובץ PDF`); const pic = el('div', 'pic'), txt = el('div'), size = el('span', 'dims');
+    txt.append(el('b', '', `דירה ${n}${i.kind && ` · ${i.kind}`}`), el('span', '', [`${i.rooms} חדרים`, i.floors, i.type && `טיפוס ${i.type}`].filter(Boolean).join(' · ')), size, el('span', 'wind', i.wind[0])); a.append(pic, txt);
+    plan(i.types[0]).then(A => { pic.append(sketch(A, i.mirror, i.north)); const d = k => i.dims[k] || A.rooms.find(r => r.name === k).dims; size.append('סלון ', ltr(d('חדר דיור')), ' · מרפסת ', ltr(d('מרפסת'))); }).catch(() => {});
     card.append(a, doc); return card; }));
 }
 const ltr = x => { const s = el('bdi', '', x); s.dir = 'ltr'; return s; };
@@ -46,16 +47,24 @@ function search(go) { // מבין "52", "52 5", "בניין 52 דירה 5" וג�
 }
 
 async function route() {
-  const [, b, n] = location.hash.match(/^#(\d+)-(\d+)$/) || [], g = HOUSES.get(+b), apt = g?.apts[n], my = ++turn;
+  const [, b, n] = location.hash.match(/^#(\d+)-(\d+)$/) || [], g = HOUSES.get(+b), apt = g?.apts[n];
+  turn++;
   close?.(); close = null; document.body.classList.toggle('home', !apt);
   if (!apt) { document.title = 'תוכניות דירות בתלת מימד 613'; $('q').value = ''; $('msg').textContent = ''; return; }
-  const [t, m, kind, rooms, dims] = apt; pick(+b); document.title = `בניין ${b} דירה ${n}`; $('title').textContent = `בניין ${b}, דירה ${n}`;
-  $('sub').textContent = [`קומה ${level(g, n)}`, `${rooms} חדרים`, kind && `טיפוס ${kind}`].filter(Boolean).join(' · ');
-  const w = air(g, +b, n); $('sub').textContent += ` · מרפסת ל${w.balcony}, ממ"ד ל${w.side}`; $('pdf').href = pdf(g, n); $('air').querySelector('p').textContent = `המרפסת והסלון פונים ל${w.balcony}. צד הדירה, עם חלון הממ"ד, פונה ל${w.side}.`;
-  $('compass').setAttribute('aria-label', `חץ צפון. המרפסת פונה ל${w.balcony}`);
+  const i = apartment(g, +b, n); pick(+b); document.title = `בניין ${b} דירה ${n}`; $('title').textContent = `בניין ${b}, דירה ${n}`;
+  $('sub').textContent = [i.kind, i.floors, `${i.rooms} חדרים`, i.type && `טיפוס ${i.type}`, i.wind[0]].filter(Boolean).join(' · ');
+  $('pdf').href = pdf(g, n); $('air').querySelector('p').textContent = i.wind[1];
+  $('compass').setAttribute('aria-label', `חץ צפון. ${i.wind[0]}`);
   $('apts').replaceChildren(...Object.keys(g.apts).map(k => { const a = el('a', '', k); a.href = link(`${b}-${k}`); a.setAttribute('aria-label', `דירה ${k}`); if (k === n) a.setAttribute('aria-current', 'page'); return a; }));
-  try { const c = await open(t, !!m, dims, w.north); if (my === turn) close = c; else c(); }
-  catch (e) { console.error(e); if (my === turn) { $('load').hidden = false; $('load').textContent = /404/.test(e) ? 'ההדמיה של הדירה הזו עדיין בהכנה. בקרוב היא תופיע כאן.' : 'לא הצלחנו לטעון את המודל. כדאי לרענן את הדף או לנסות דפדפן אחר.'; } }
+  // בדופלקס כל קומה היא מודל נפרד. עוברים ביניהן בכפתורים או במדרגות
+  const show = async (k, mode) => {
+    const me = ++turn; close?.(); close = null; $('load').hidden = true;
+    [...$('levels').children].forEach((x, j) => { x.setAttribute('aria-pressed', j === k); });
+    try { const c = await open(i.types[k], i.mirror, i.dims, i.north, { mode, stairs: i.duplex && { name: k ? `ירידה לקומה ${i.floor}` : `עלייה לקומה ${i.floor + 1}`, go: walk => show(1 - k, walk ? 'stairs' : 'over') } }); if (me === turn) close = c; else c(); }
+    catch (e) { console.error(e); if (me === turn) { $('load').hidden = false; $('load').textContent = /404/.test(e) ? 'ההדמיה של הדירה הזו עדיין בהכנה. בקרוב היא תופיע כאן.' : 'לא הצלחנו לטעון את המודל. כדאי לרענן את הדף או לנסות דפדפן אחר.'; } }
+  };
+  $('levels').hidden = !i.duplex; $('levels').replaceChildren(...(i.duplex ? [0, 1] : []).map(k => { const x = el('button', '', `קומה ${i.floor + k}`); x.type = 'button'; x.onclick = () => { if (x.getAttribute('aria-pressed') !== 'true') show(k, window.apt?.state.mode || 'over'); }; return x; }));
+  show(0, 'over');
 }
 
 $('buildings').append(...ALL.map(b => { const c = el('button', '', b); c.type = 'button'; c.setAttribute('aria-pressed', 'false'); c.setAttribute('aria-label', `בניין ${b}`); c.onclick = () => { pick(b); $('picked').scrollIntoView({ block: 'nearest' }); }; return c; }));

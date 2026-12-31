@@ -108,3 +108,7 @@ svg .in{fill:#ecd9b8}svg .wet{fill:#cfdde8}svg .out{fill:#e4e8dc}
 .card .pdf{color:var(--acc);font-size:15px;min-height:44px;display:flex;align-items:center;padding:0 16px;border-top:1px solid var(--line);text-underline-offset:3px}
 .north path{fill:#b3261e}.north text{fill:#b3261e;font-size:1.05px;font-weight:700;text-anchor:middle;dominant-baseline:central}
 @media(max-width:820px){.card .open{display:flex;align-items:center}.card .open>div:last-child{padding:8px 14px}#compass{width:66px;height:66px;top:66px}#pdf{order:5;min-height:36px;font-size:14px}header #sub{width:auto;flex:1 1 100%}#air{display:none}}
+#levels{display:flex;gap:4px;align-self:center}#levels[hidden]{display:none}
+#levels button{border:1px solid #ffffff59;background:transparent;color:#fff;min-height:44px;padding:0 14px;border-radius:10px;font-weight:600}
+#levels button:hover{background:#ffffff1f}#levels button[aria-pressed=true]{background:#fff;color:var(--ink)}
+@media(max-width:820px){#apts{flex-wrap:wrap}#levels{flex:1;order:5}#levels button{flex:1;min-height:40px;padding:0 8px}}
