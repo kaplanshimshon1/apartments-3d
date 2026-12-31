@@ -112,3 +112,5 @@ svg .in{fill:#ecd9b8}svg .wet{fill:#cfdde8}svg .out{fill:#e4e8dc}
 #levels button{border:1px solid #ffffff59;background:transparent;color:#fff;min-height:44px;padding:0 14px;border-radius:10px;font-weight:600}
 #levels button:hover{background:#ffffff1f}#levels button[aria-pressed=true]{background:#fff;color:var(--ink)}
 @media(max-width:820px){#apts{flex-wrap:wrap}#levels{flex:1;order:5}#levels button{flex:1;min-height:40px;padding:0 8px}}
+#apts a{padding:0 8px}.shop #toggles .low,.names .label span{display:none}.shop .label{pointer-events:auto;cursor:pointer}.shop .label:hover{background:var(--acc);color:#fff}
+svg.big polygon{stroke-width:.3}

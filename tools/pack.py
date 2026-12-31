@@ -14,7 +14,9 @@ def heal(p, reach=7, edge=2):
         for d in D8: m = shift(ok, *d); acc += shift(out, *d)*m[..., None]; w += m
         new = ~ok & (w > 0); out[new] = acc[new]/w[new][:, None]; ok |= new
     return np.where(ok[..., None], np.where((bad)[..., None], np.maximum(out, p), p), p)
-for k, n, q in (('A', 'light', 90), ('B', 'light-furniture', 90), ('A0', 'light-empty', 82)):
+import os
+for k, n, q in (('A', 'light', 90), ('B', 'light-furniture', 90), ('A0', 'light-empty', 82), ('E', 'light-street', 90), ('R', 'light-roof', 88), ('T', 'light-tower', 86)):   # שלוש האחרונות רק בחלק המסחרי
+    if not os.path.exists(f'{I}/{k}.npy'): continue
     p = np.clip(np.flipud(heal(np.load(f'{I}/{k}.npy').astype(np.float32)))/R, 0, 1)
     s = np.where(p <= .0031308, p*12.92, 1.055*p**(1/2.4)-.055); s += (np.random.default_rng(1).random(s.shape[:2])[..., None]-.5)/255
     im = Image.fromarray((np.clip(s, 0, 1)*255+.5).astype('uint8')); im.save(f'{O}/{n}.webp', quality=q, method=5)

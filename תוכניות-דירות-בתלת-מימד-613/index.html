@@ -7,7 +7,7 @@
 <title>תוכניות דירות בתלת מימד 613</title>
 <meta property="og:title" content="תוכניות דירות בתלת מימד 613">
 <meta property="og:description" content="חיפוש דירה לפי מספר בניין וצפייה בה בתלת מימד">
-<meta name="claude:search" content="Interactive 3D viewer for apartments of a 36-building housing project. Includes first-floor apartments, duplexes and penthouses. Search by building number and apartment number, then rotate the furnished model, view it from above, or walk through the rooms. Hebrew, light oak interior. Also: floor plans, virtual tour, dollhouse view.">
+<meta name="claude:search" content="Interactive 3D viewer for apartments of a 36-building housing project. Includes first-floor apartments, duplexes, penthouses and a street-level retail floor (building 62) that you enter from the street. Search by building number and apartment number, then rotate the furnished model, view it from above, or walk through the rooms. Hebrew, light oak interior. Also: floor plans, virtual tour, dollhouse view.">
 <meta name="description" content="חיפוש דירה לפי מספר בניין וצפייה בה בתלת מימד">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
@@ -53,12 +53,12 @@
   </div>
 </main>
 <aside>
-  <section><h2>חדרים <small>מידות מהתוכנית, בס"מ</small></h2><div id="rooms"></div></section>
+  <section><h2 id="list">חדרים <small>מידות מהתוכנית, בס"מ</small></h2><div id="rooms"></div></section>
   <section id="air"><h2>כיווני אוויר</h2><p></p></section>
   <section id="toggles">
     <label><input type="checkbox" id="t-furniture">ריהוט</label>
     <label><input type="checkbox" id="t-labels">שמות ומידות</label>
-    <label><input type="checkbox" id="t-low">קירות נמוכים</label>
+    <label class="low"><input type="checkbox" id="t-low">קירות נמוכים</label>
   </section>
   <p id="note">הדמיה להמחשה בלבד. התוכנית אינה סופית וייתכנו בה שינויים. הריהוט, הצבעים והגבהים אינם חלק מהמפרט.</p>
 </aside>
